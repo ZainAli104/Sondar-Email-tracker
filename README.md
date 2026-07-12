@@ -58,3 +58,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 
 `lib/supabase.ts` exposes `getSupabase()` (returns `null` until keys exist);
 swap the reads in `lib/data.ts` for queries when the schema is ready.
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE). Copyright © 2026 Zain Ali.
