@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sondar — sonar for your sent mail
 
-## Getting Started
+Open-source, self-hosted email tracking for Gmail. This repo contains the complete
+web presence: the marketing landing page and the app dashboard, built as one
+design system.
 
-First, run the development server:
+**Concept:** an email goes out as a signal, an open comes back as an echo.
+The brand is built on honesty about tracking accuracy — every open is labeled
+**high confidence** (direct fetch) or **possibly opened** (proxy detected), and
+self-opens/scanner fetches are shown as **filtered**, never counted.
+
+## Stack
+
+- Next.js 16 (App Router, Turbopack) + React 19
+- Tailwind CSS 4 (design tokens in `app/globals.css`)
+- Three.js — the hero scene (signal → recipient → echo ping, live clock)
+- Supabase JS (optional, see below)
+- Inter + JetBrains Mono via `next/font`
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pages
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Route | What it is |
+| --- | --- |
+| `/` | Landing: 3D hero, live demo (real dashboard components), signal field guide, honesty manifesto, `docker compose up` terminal scene, comparison table, open-source section |
+| `/dashboard` | Inbox-style tracked emails with signal paths, filters, search |
+| `/dashboard/emails/[id]` | Full event timeline, per-recipient breakdown, confidence reasons |
+| `/dashboard/activity` | Live streaming activity feed |
+| `/dashboard/analytics` | Open/click rates, best-send-time heatmap (honest rates: possible opens excluded) |
+| `/dashboard/webhooks` | Slack / Discord / n8n endpoints, test-fire, example payload |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Design system
 
-## Learn More
+Tokens live in `app/globals.css`: paper `#FAFAF8`, ink `#16181D`, teal `#0D7377`
+(primary), green `#16A34A` (opened), amber `#D97706` (possibly opened), slate-blue
+`#3B5BDB` (clicked). The event-color language is identical on the landing page and
+in the app. Mono type carries timestamps, addresses, and micro-labels.
 
-To learn more about Next.js, take a look at the following resources:
+Motion respects `prefers-reduced-motion` (the hero renders a static frame, the
+terminal prints instantly, reveals are disabled).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Data
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The UI currently runs on a deterministic mock layer (`lib/data.ts`) so it works
+with no backend. To wire up Supabase, add to `.env.local`:
 
-## Deploy on Vercel
+```
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`lib/supabase.ts` exposes `getSupabase()` (returns `null` until keys exist);
+swap the reads in `lib/data.ts` for queries when the schema is ready.

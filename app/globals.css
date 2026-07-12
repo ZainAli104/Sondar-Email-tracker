@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
+/* ————————————————————————————————————————————————
+   Sondar design tokens — mirrors Sondar.dc.html
+   Precision instrument, warm-paper light theme.
+   ———————————————————————————————————————————————— */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #fafaf8;
+  --surface: #ffffff;
+  --surface-2: #fbfbf9;
+  --hairline: #e7e5e0;
+  --hairline-soft: #efede8;
+  --ink: #16181d;
+  --ink-muted: #5c6470;
+  --ink-faint: #8a8f98;
+  --teal: #0d7377;
+  --teal-deep: #0a5c5f;
+  --teal-wash: #eaf3f3;
+  --open: #16a34a;
+  --open-text: #15803d;
+  --open-wash: #eaf6ee;
+  --possible: #d97706;
+  --possible-text: #b45309;
+  --possible-wash: #fbf1e3;
+  --click: #3b5bdb;
+  --click-text: #2f43a8;
+  --click-wash: #eaedfa;
+  --ink-panel: #111318;
+  --ink-panel-2: #0b0d11;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hairline: var(--hairline);
+  --color-hairline-soft: var(--hairline-soft);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-wash: var(--teal-wash);
+  --color-open: var(--open);
+  --color-open-text: var(--open-text);
+  --color-open-wash: var(--open-wash);
+  --color-possible: var(--possible);
+  --color-possible-text: var(--possible-text);
+  --color-possible-wash: var(--possible-wash);
+  --color-click: var(--click);
+  --color-click-text: var(--click-text);
+  --color-click-wash: var(--click-wash);
+  --color-ink-panel: var(--ink-panel);
+  --color-ink-panel-2: var(--ink-panel-2);
+
+  --font-sans: var(--font-hanken), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", monospace;
+
+  --animate-pulse-dot: sdrBlink 1.6s infinite;
+  --animate-rise-in: sdrIn 0.6s ease both;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Base link color lives in the `base` layer so Tailwind utilities
+   (text-white, text-ink, …) on anchor-based buttons/links still win. */
+@layer base {
+  a {
+    color: var(--teal);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--teal-deep);
+  }
+}
+
+::selection {
+  background: rgba(13, 115, 119, 0.14);
+}
+
+/* Scrollbars — matches the HTML source */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  border-radius: 8px;
+  border: 3px solid var(--paper);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d8d5cf;
+}
+
+/* ————— Motion: instrumentation, not bounce ————— */
+
+@keyframes sdrPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sdrBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes sdrIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Scroll reveal (IntersectionObserver adds .is-seen) */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.is-seen {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 3px;
 }

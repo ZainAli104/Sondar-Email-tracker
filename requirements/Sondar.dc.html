@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#FAFAF8;color:#16181D;font-family:'Hanken Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  ::selection{background:#0D737722}
+  a{color:#0D7377;text-decoration:none}
+  a:hover{color:#0a5c5f}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#E7E5E0;border-radius:8px;border:3px solid #FAFAF8}
+  ::-webkit-scrollbar-thumb:hover{background:#d8d5cf}
+  @keyframes sdrPulse{0%{transform:scale(1);opacity:.5}70%{transform:scale(2.6);opacity:0}100%{opacity:0}}
+  @keyframes sdrBlink{0%,100%{opacity:1}50%{opacity:.2}}
+  @keyframes sdrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;animation-iteration-count:1 !important}}
+  @media (max-width:860px){
+    [data-col2],[data-col3],[data-navgrid]{grid-template-columns:1fr !important}
+    [data-col2]{gap:32px !important}
+    [data-navgrid] aside{border-right:none !important;border-bottom:1px solid #E7E5E0 !important;padding:16px 0 !important}
+    [data-navgrid] aside > div{position:static !important;flex-direction:row !important;flex-wrap:wrap !important;top:auto !important}
+    [data-navgrid] main{padding:20px 0 40px !important}
+    [data-navgrid] aside > div > div:last-child{display:none !important}
+    [data-stat4]{grid-template-columns:1fr 1fr !important}
+    [data-feat3]{grid-template-columns:1fr !important}
+    [data-hero]{grid-template-columns:1fr !important;gap:24px !important;padding-top:36px !important}
+    [data-hero] h1{font-size:42px !important}
+    [data-navhide]{display:none !important}
+    [data-sec] h2{font-size:30px !important}
+    [data-analytics2]{grid-template-columns:1fr !important}
+  }
+  @media (max-width:520px){
+    [data-hero] h1{font-size:34px !important}
+    [data-stat4]{grid-template-columns:1fr !important}
+  }
+</style>
+</helmet>
+<div style="min-height:100vh">
+
+  <div style="position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(250,250,248,.82);border-bottom:1px solid #E7E5E0">
+    <div style="max-width:1240px;margin:0 auto;padding:0 28px;height:64px;display:flex;align-items:center;gap:28px">
+      <div style="display:flex;align-items:center;gap:11px;cursor:pointer" onClick="{{ goHome }}">
+        <div style="position:relative;width:26px;height:26px;display:grid;place-items:center">
+          <div style="position:absolute;inset:0;border:2px solid #0D7377;border-radius:50%"></div>
+          <div style="position:absolute;inset:6px;border:2px solid #0D7377;border-radius:50%;opacity:.45"></div>
+          <div style="width:6px;height:6px;border-radius:50%;background:#0D7377"></div>
+        </div>
+        <span style="font-weight:800;font-size:18px;letter-spacing:-.02em">Sondar</span>
+      </div>
+      <div data-navhide style="display:flex;gap:26px;margin-left:8px">
+        <a href="#product" style="color:#5C6470;font-size:14.5px;font-weight:500">Product</a>
+        <a href="#selfhost" style="color:#5C6470;font-size:14.5px;font-weight:500">Self-host</a>
+        <a href="#opensource" style="color:#5C6470;font-size:14.5px;font-weight:500">Open source</a>
+        <a href="#compare" style="color:#5C6470;font-size:14.5px;font-weight:500">Compare</a>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+        <a href="https://github.com" target="_blank" style="display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #E7E5E0;border-radius:9px;color:#16181D;font-size:13.5px;font-weight:600;background:#fff" style-hover="border-color:#0D7377;color:#0D7377">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px">★ {{ stars }}</span>
+        </a>
+        <button onClick="{{ toggleView }}" style="padding:8px 15px;border:none;border-radius:9px;background:#0D7377;color:#fff;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(13,115,119,.35)" style-hover="background:#0a5c5f">{{ viewToggleLabel }}</button>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+  <div>
+    <section style="position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,#e4e2dc 1px,transparent 0);background-size:26px 26px;opacity:.55;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 62% 26%,#000,transparent);mask-image:radial-gradient(ellipse 80% 70% at 62% 26%,#000,transparent)"></div>
+      <div data-hero style="max-width:1240px;margin:0 auto;padding:60px 28px 40px;position:relative;display:grid;grid-template-columns:1.02fr 1.22fr;gap:44px;align-items:center">
+        <div style="animation:sdrIn .6s ease both">
+          <div style="display:inline-flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid #E7E5E0;border-radius:999px;background:#fff;font-size:12.5px;font-weight:600;color:#5C6470;margin-bottom:26px">
+            <span style="width:7px;height:7px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 3px #16A34A22"></span>
+            Open source · Self-hosted · AGPL-3.0
+          </div>
+          <h1 style="font-size:60px;line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0 0 22px">Know the exact<br>moment it lands.</h1>
+          <p style="font-size:18.5px;line-height:1.5;color:#5C6470;margin:0 0 32px;max-width:480px">Sondar tracks email opens and link clicks for Gmail — and keeps every byte on <em style="font-style:normal;color:#16181D;font-weight:600">your</em> server. Honest confidence levels, never inflated guesses.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px">
+            <button onClick="{{ openApp }}" style="padding:13px 22px;border:none;border-radius:11px;background:#0D7377;color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 4px rgba(13,115,119,.3),0 8px 20px -8px rgba(13,115,119,.5)" style-hover="background:#0a5c5f;transform:translateY(-1px)">Open the live dashboard</button>
+            <a href="#selfhost" style="padding:13px 22px;border:1px solid #E7E5E0;border-radius:11px;background:#fff;color:#16181D;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px" style-hover="border-color:#16181D">Self-host it →</a>
+          </div>
+          <div onClick="{{ copyDocker }}" style="display:inline-flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid #E7E5E0;border-radius:11px;background:#16181D;cursor:pointer;max-width:100%;overflow:hidden" style-hover="border-color:#0D7377">
+            <span style="color:#0D7377;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">$</span>
+            <span style="color:#e9e7e2;font-family:'JetBrains Mono',monospace;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">docker compose up -d sondar</span>
+            <span style="margin-left:auto;color:#7c8492;font-family:'JetBrains Mono',monospace;font-size:11px;padding-left:8px;border-left:1px solid #333">{{ dockerCopyLabel }}</span>
+          </div>
+        </div>
+
+        <div style="animation:sdrIn .7s .1s ease both">
+          <div style="position:relative;border:1px solid #E7E5E0;border-radius:20px;background:linear-gradient(180deg,#fff,#fbfbf9);box-shadow:0 1px 2px rgba(22,24,29,.05),0 30px 60px -30px rgba(22,24,29,.22);overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #EFEDE8">
+              <span style="width:9px;height:9px;border-radius:50%;background:#0D7377"></span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#5C6470;font-weight:500">live signal · sondar.local</span>
+              <span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#16A34A"><span style="width:6px;height:6px;border-radius:50%;background:#16A34A;animation:sdrBlink 1.6s infinite"></span>tracking</span>
+            </div>
+            <canvas ref="{{ heroCanvasRef }}" style="display:block;width:100%;height:366px"></canvas>
+            <div style="display:flex;border-top:1px solid #EFEDE8">
+              <div style="flex:1;padding:12px 16px;border-right:1px solid #EFEDE8">
+                <div style="font-size:11px;color:#5C6470;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Last event</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#16181D;font-weight:600">{{ heroLastEvent }}</div>
+              </div>
+              <div style="flex:1;padding:12px 16px">
+                <div style="font-size:11px;color:#5C6470;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Confidence</div>
+                <div style="display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:{{ heroConfColor }}"></span><span style="font-size:13.5px;color:#16181D;font-weight:600">{{ heroConfLabel }}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="max-width:1240px;margin:0 auto;padding:8px 28px 54px;position:relative">
+        <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:center;padding-top:22px;border-top:1px solid #EFEDE8">
+          <span style="font-size:13px;color:#8a8f98;font-weight:600">Built for teams who chose self-hosted</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#5C6470">Plausible-class privacy</span>
+          <span style="color:#E7E5E0">·</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#5C6470">GDPR-safe by design</span>
+          <span style="color:#E7E5E0">·</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#5C6470">No third-party metadata</span>
+          <span style="color:#E7E5E0">·</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#5C6470">Apple MPP-aware</span>
+        </div>
+      </div>
+    </section>
+    <!-- ===== PRODUCT: real dashboard ===== -->
+    <section id="product" style="max-width:1240px;margin:0 auto;padding:72px 28px 40px">
+      <div style="max-width:680px;margin-bottom:36px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:#0D7377;letter-spacing:.04em;margin-bottom:14px">01 — THE PRODUCT</div>
+        <h2 style="font-size:40px;line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:0 0 16px">Not a chart of guesses.<br>The actual signal, per email.</h2>
+        <p style="font-size:17px;line-height:1.55;color:#5C6470;margin:0">Every tracked message gets a live status pipeline, a full event timeline, and a per-recipient breakdown for group sends. This is the real dashboard — <a href="#" onClick="{{ openApp }}" style="font-weight:600;border-bottom:1px solid #0D737766">open it and click around ↗</a>.</p>
+      </div>
+
+      <div style="border:1px solid #E7E5E0;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(22,24,29,.05),0 40px 80px -40px rgba(22,24,29,.28);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid #EFEDE8;background:#FBFBF9">
+          <span style="width:11px;height:11px;border-radius:50%;background:#E0DED8"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#E0DED8"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#E0DED8"></span>
+          <span style="margin-left:12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#8a8f98">sondar.local/tracked</span>
+        </div>
+        <div data-col2 style="display:grid;grid-template-columns:1.6fr 1fr">
+          <div style="padding:22px;border-right:1px solid #EFEDE8">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+              <span style="font-size:15px;font-weight:700">Tracked emails</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">· real-time</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid #EFEDE8;border-radius:11px">
+                <div style="display:flex;flex-direction:column;gap:2px"><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#16A34A"></span><span style="height:3px;border-radius:2px;background:#3B5BDB"></span></div>
+                <div><div style="font-size:13.5px;font-weight:600">Q3 partnership proposal</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">dana@meridian.co · 14:28</div></div>
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#EAEDFA;color:#2f43a8;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#3B5BDB"></span>Clicked</span>
+              </div>
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid #EFEDE8;border-radius:11px">
+                <div style="display:flex;flex-direction:column;gap:2px"><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#D97706"></span><span style="height:3px;border-radius:2px;background:#E7E5E0"></span></div>
+                <div><div style="font-size:13.5px;font-weight:600">Invoice #2041 — March retainer</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">priya@northloop.io · 11:02</div></div>
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#FBF1E3;color:#b45309;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#D97706"></span>Possible</span>
+              </div>
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid #EFEDE8;border-radius:11px">
+                <div style="display:flex;flex-direction:column;gap:2px"><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#16A34A"></span><span style="height:3px;border-radius:2px;background:#E7E5E0"></span></div>
+                <div><div style="font-size:13.5px;font-weight:600">Design review — v2 handoff</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">3 recipients · 09:47</div></div>
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#EAF6EE;color:#15803d;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#16A34A"></span>Opened</span>
+              </div>
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid #EFEDE8;border-radius:11px;opacity:.72">
+                <div style="display:flex;flex-direction:column;gap:2px"><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#0D7377"></span><span style="height:3px;border-radius:2px;background:#E7E5E0"></span><span style="height:3px;border-radius:2px;background:#E7E5E0"></span></div>
+                <div><div style="font-size:13.5px;font-weight:600">Re: Contract redlines (legal)</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">h.voss@brandt-legal.de · 08:15</div></div>
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#F1F0EB;color:#5C6470;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#5C6470"></span>Delivered</span>
+              </div>
+            </div>
+          </div>
+          <div style="padding:22px;background:#FBFBF9">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a8f98;margin-bottom:14px">Event timeline</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div style="display:grid;grid-template-columns:16px 1fr;gap:12px;padding-bottom:16px;position:relative">
+                <div style="display:flex;flex-direction:column;align-items:center"><span style="width:16px;height:16px;border-radius:50%;border:2px solid #0D7377;background:#fff"></span><span style="width:2px;flex:1;background:#EFEDE8;margin-top:2px"></span></div>
+                <div><div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#0D7377;font-weight:600">14:28:11</div><div style="font-size:13px;font-weight:600;margin-top:1px">Sent from Gmail</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:16px 1fr;gap:12px;padding-bottom:16px">
+                <div style="display:flex;flex-direction:column;align-items:center"><span style="width:16px;height:16px;border-radius:50%;border:2px solid #16A34A;background:#fff"></span><span style="width:2px;flex:1;background:#EFEDE8;margin-top:2px"></span></div>
+                <div><div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#0D7377;font-weight:600">14:32:07</div><div style="display:flex;align-items:center;gap:7px;margin-top:1px"><span style="font-size:13px;font-weight:600">Opened</span><span style="padding:1px 7px;border-radius:12px;background:#EAF6EE;color:#15803d;font-size:10px;font-weight:700">HIGH</span></div><div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8a8f98;margin-top:2px">Gmail · macOS · Chrome</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:16px 1fr;gap:12px">
+                <div style="display:flex;flex-direction:column;align-items:center"><span style="width:16px;height:16px;border-radius:50%;border:2px solid #3B5BDB;background:#fff"></span></div>
+                <div><div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#0D7377;font-weight:600">14:35:02</div><div style="display:flex;align-items:center;gap:7px;margin-top:1px"><span style="font-size:13px;font-weight:600">Clicked link</span><span style="padding:1px 7px;border-radius:12px;background:#EAF6EE;color:#15803d;font-size:10px;font-weight:700">HIGH</span></div><div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8a8f98;margin-top:2px">meridian.co/deck → 302</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FEATURES narrative ===== -->
+    <section style="max-width:1240px;margin:0 auto;padding:52px 28px">
+      <div data-feat3 style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+        <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:24px">
+          <div style="width:40px;height:40px;border-radius:11px;background:#EAF6EE;display:grid;place-items:center;margin-bottom:16px;color:#16A34A;font-size:18px">◉</div>
+          <h3 style="font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em">Open tracking, honestly graded</h3>
+          <p style="font-size:14px;line-height:1.55;color:#5C6470;margin:0">Pixel-based opens tagged <strong style="color:#15803d">High</strong> or <strong style="color:#b45309">Possible</strong> — we tell you when a proxy prefetch is masking the truth.</p>
+        </div>
+        <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:24px">
+          <div style="width:40px;height:40px;border-radius:11px;background:#EAEDFA;display:grid;place-items:center;margin-bottom:16px;color:#3B5BDB;font-size:18px">→</div>
+          <h3 style="font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em">Click tracking, the sure thing</h3>
+          <p style="font-size:14px;line-height:1.55;color:#5C6470;margin:0">A click is a human decision. Sondar records every link hit with redirect status, so you always have one signal that can't be faked by a mail client.</p>
+        </div>
+        <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:24px">
+          <div style="width:40px;height:40px;border-radius:11px;background:#EAF3F3;display:grid;place-items:center;margin-bottom:16px;color:#0D7377;font-size:18px">⇄</div>
+          <h3 style="font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em">Webhook-first notifications</h3>
+          <p style="font-size:14px;line-height:1.55;color:#5C6470;margin:0">Opens and clicks POST straight to Slack, Discord, n8n or any endpoint — no polling, no inbox babysitting.</p>
+        </div>
+        <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:24px">
+          <div style="width:40px;height:40px;border-radius:11px;background:#F4F3EE;display:grid;place-items:center;margin-bottom:16px;color:#16181D;font-size:18px">⚑</div>
+          <h3 style="font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em">Per-recipient in group sends</h3>
+          <p style="font-size:14px;line-height:1.55;color:#5C6470;margin:0">Sent to five people? See exactly which of them opened, which clicked, and when — each recipient tracked independently.</p>
+        </div>
+        <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:24px">
+          <div style="width:40px;height:40px;border-radius:11px;background:#FBF1E3;display:grid;place-items:center;margin-bottom:16px;color:#D97706;font-size:18px">⊘</div>
+          <h3 style="font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em">Self-open &amp; false-open filtering</h3>
+          <p style="font-size:14px;line-height:1.55;color:#5C6470;margin:0">Apple Mail Privacy Protection and Gmail image proxies are detected and filtered, so your own opens never pollute the data.</p>
+        </div>
+        <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:24px">
+          <div style="width:40px;height:40px;border-radius:11px;background:#EAF3F3;display:grid;place-items:center;margin-bottom:16px;color:#0D7377;font-size:16px">⌘</div>
+          <h3 style="font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em">Gmail via a Chrome extension</h3>
+          <p style="font-size:14px;line-height:1.55;color:#5C6470;margin:0">Install the extension, bring your own Google OAuth credentials, and Sondar tracks straight from your Gmail compose window.</p>
+        </div>
+      </div>
+    </section>
+    <!-- ===== SELF-HOST terminal ===== -->
+    <section id="selfhost" style="background:#111318;color:#e9e7e2;margin-top:44px;position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0);background-size:28px 28px"></div>
+      <div data-col2 data-sec style="max-width:1240px;margin:0 auto;padding:80px 28px;position:relative;display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:#2F9E9E;letter-spacing:.04em;margin-bottom:14px">02 — SELF-HOST</div>
+          <h2 style="font-size:40px;line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:0 0 18px;color:#fff">Your server.<br>Your data. One command.</h2>
+          <p style="font-size:17px;line-height:1.6;color:#a7adba;margin:0 0 26px">No SaaS account. No email metadata leaving your network. Pull the image, point it at your Postgres, and Sondar is tracking in under a minute — GDPR-safe because the data never leaves your infrastructure.</p>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:#16A34A;font-family:'JetBrains Mono',monospace;font-size:14px;margin-top:1px">✓</span><span style="font-size:14.5px;color:#d5d8df">Docker Compose — Postgres + app + pixel endpoint, wired</span></div>
+            <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:#16A34A;font-family:'JetBrains Mono',monospace;font-size:14px;margin-top:1px">✓</span><span style="font-size:14.5px;color:#d5d8df">Bring your own Google OAuth — no shared credentials, ever</span></div>
+            <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:#16A34A;font-family:'JetBrains Mono',monospace;font-size:14px;margin-top:1px">✓</span><span style="font-size:14.5px;color:#d5d8df">Runs on a $5 VPS, a homelab box, or behind your VPN</span></div>
+          </div>
+        </div>
+        <div style="border:1px solid #262a33;border-radius:14px;background:#0b0d11;box-shadow:0 40px 80px -40px rgba(0,0,0,.8);overflow:hidden">
+          <div style="display:flex;align-items:center;gap:8px;padding:12px 15px;border-bottom:1px solid #1c1f27;background:#14171d">
+            <span style="width:11px;height:11px;border-radius:50%;background:#3a3f4b"></span>
+            <span style="width:11px;height:11px;border-radius:50%;background:#3a3f4b"></span>
+            <span style="width:11px;height:11px;border-radius:50%;background:#3a3f4b"></span>
+            <span style="margin-left:10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6b7280">~/sondar — zsh</span>
+          </div>
+          <div style="padding:20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8">
+            <div><span style="color:#2F9E9E">➜</span> <span style="color:#6b7280">~/sondar</span> <span style="color:#e9e7e2">docker compose up -d</span></div>
+            <div style="color:#8a8f98">[+] Running 4/4</div>
+            <div><span style="color:#16A34A">✔</span> <span style="color:#a7adba">Network sondar_net</span> <span style="color:#6b7280;float:right">Created</span></div>
+            <div><span style="color:#16A34A">✔</span> <span style="color:#a7adba">Container sondar-postgres</span> <span style="color:#6b7280;float:right">Healthy</span></div>
+            <div><span style="color:#16A34A">✔</span> <span style="color:#a7adba">Container sondar-app</span> <span style="color:#6b7280;float:right">Started</span></div>
+            <div><span style="color:#16A34A">✔</span> <span style="color:#a7adba">Container sondar-pixel</span> <span style="color:#6b7280;float:right">Started</span></div>
+            <div style="margin-top:10px;color:#e9e7e2">Sondar <span style="color:#2F9E9E">v1.4.2</span> ready → <span style="color:#5fb3b6;text-decoration:underline">https://sondar.local</span></div>
+            <div style="margin-top:10px"><span style="color:#2F9E9E">➜</span> <span style="color:#6b7280">~/sondar</span> <span style="color:#e9e7e2">_</span><span style="display:inline-block;width:8px;height:15px;background:#2F9E9E;vertical-align:middle;margin-left:1px;animation:sdrBlink 1.1s step-end infinite"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRANSPARENCY manifesto ===== -->
+    <section style="max-width:1240px;margin:0 auto;padding:80px 28px">
+      <div data-col2 data-sec style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:#0D7377;letter-spacing:.04em;margin-bottom:14px">03 — THE HONEST PART</div>
+          <h2 style="font-size:40px;line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:0 0 18px">Every other tracker<br>lies to you about opens.</h2>
+          <p style="font-size:17px;line-height:1.6;color:#5C6470;margin:0 0 20px">Apple Mail Privacy Protection pre-loads your tracking pixel whether or not the email was read. Closed trackers count that as an open and inflate your numbers. Sondar refuses to.</p>
+          <p style="font-size:17px;line-height:1.6;color:#5C6470;margin:0">We grade every open by <strong style="color:#16181D">confidence</strong>, tell you <strong style="color:#16181D">why</strong>, and let you audit the logic — because it's <a href="#opensource" style="font-weight:600;border-bottom:1px solid #0D737766">open source</a>.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:20px;display:flex;gap:16px;align-items:flex-start">
+            <span style="width:14px;height:14px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 4px #16A34A22;flex-shrink:0;margin-top:3px"></span>
+            <div><div style="display:flex;align-items:center;gap:9px;margin-bottom:5px"><span style="font-size:16px;font-weight:700">High confidence</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:12px;background:#EAF6EE;color:#15803d;font-weight:600">confirmed</span></div><p style="margin:0;font-size:13.5px;line-height:1.5;color:#5C6470">Pixel loaded from a real client IP, or a link was clicked. This is a person, reading your email.</p></div>
+          </div>
+          <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:20px;display:flex;gap:16px;align-items:flex-start">
+            <span style="width:14px;height:14px;border-radius:50%;background:#D97706;box-shadow:0 0 0 4px #D9770622;flex-shrink:0;margin-top:3px"></span>
+            <div><div style="display:flex;align-items:center;gap:9px;margin-bottom:5px"><span style="font-size:16px;font-weight:700">Possibly opened</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:12px;background:#FBF1E3;color:#b45309;font-weight:600">proxy detected</span></div><p style="margin:0;font-size:13.5px;line-height:1.5;color:#5C6470">A privacy proxy prefetched the pixel. Could be a read, could be a machine. We won't pretend to know.</p></div>
+          </div>
+          <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:20px;display:flex;gap:16px;align-items:flex-start;opacity:.85">
+            <span style="width:14px;height:14px;border-radius:50%;background:#c9c7c0;flex-shrink:0;margin-top:3px"></span>
+            <div><div style="display:flex;align-items:center;gap:9px;margin-bottom:5px"><span style="font-size:16px;font-weight:700;color:#5C6470">No signal yet</span></div><p style="margin:0;font-size:13.5px;line-height:1.5;color:#5C6470">Delivered, but nothing back. An honest blank beats a fabricated open.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ===== OPEN SOURCE ===== -->
+    <section id="opensource" style="max-width:1240px;margin:0 auto;padding:20px 28px 60px">
+      <div style="border:1px solid #E7E5E0;border-radius:22px;background:linear-gradient(180deg,#fff,#fbfbf9);padding:44px;overflow:hidden">
+        <div data-col2 data-sec style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:#0D7377;letter-spacing:.04em;margin-bottom:14px">04 — OPEN SOURCE</div>
+            <h2 style="font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:800;margin:0 0 16px">Don't trust us.<br>Audit the code.</h2>
+            <p style="font-size:16px;line-height:1.6;color:#5C6470;margin:0 0 26px">Sondar is AGPL-3.0. Every line of the tracking logic — how a pixel becomes an "open", how a proxy gets flagged — is public. Fork it, self-host it, send a PR.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <a href="https://github.com" target="_blank" style="display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:11px;background:#16181D;color:#fff;font-size:14.5px;font-weight:600" style-hover="background:#000"><span style="font-family:'JetBrains Mono',monospace">★</span> Star on GitHub</a>
+              <a href="https://github.com" target="_blank" style="display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:11px;border:1px solid #E7E5E0;background:#fff;color:#16181D;font-size:14.5px;font-weight:600" style-hover="border-color:#16181D">Read the docs →</a>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="border:1px solid #EFEDE8;border-radius:14px;background:#fff;padding:20px"><div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;color:#16181D;letter-spacing:-.02em">4,812</div><div style="font-size:13px;color:#5C6470;margin-top:4px">GitHub stars</div></div>
+            <div style="border:1px solid #EFEDE8;border-radius:14px;background:#fff;padding:20px"><div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;color:#16181D;letter-spacing:-.02em">137</div><div style="font-size:13px;color:#5C6470;margin-top:4px">Contributors</div></div>
+            <div style="border:1px solid #EFEDE8;border-radius:14px;background:#fff;padding:20px"><div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;color:#16181D;letter-spacing:-.02em">AGPL</div><div style="font-size:13px;color:#5C6470;margin-top:4px">3.0 license</div></div>
+            <div style="border:1px solid #EFEDE8;border-radius:14px;background:#fff;padding:20px"><div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;color:#16181D;letter-spacing:-.02em">0</div><div style="font-size:13px;color:#5C6470;margin-top:4px">Bytes sent to us</div></div>
+          </div>
+        </div>
+        <div style="margin-top:32px;padding-top:26px;border-top:1px solid #EFEDE8;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-size:13px;color:#8a8f98;font-weight:600;margin-right:6px">Recent contributors</span>
+          <div style="display:flex">
+            <span style="width:30px;height:30px;border-radius:50%;background:#0D7377;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;border:2px solid #fff;margin-left:-6px">JK</span>
+            <span style="width:30px;height:30px;border-radius:50%;background:#16A34A;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;border:2px solid #fff;margin-left:-6px">MR</span>
+            <span style="width:30px;height:30px;border-radius:50%;background:#3B5BDB;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;border:2px solid #fff;margin-left:-6px">TV</span>
+            <span style="width:30px;height:30px;border-radius:50%;background:#D97706;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;border:2px solid #fff;margin-left:-6px">SL</span>
+            <span style="width:30px;height:30px;border-radius:50%;background:#5C6470;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;border:2px solid #fff;margin-left:-6px">+9</span>
+          </div>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:#8a8f98">last commit · 4 hours ago</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== COMPARE ===== -->
+    <section id="compare" style="max-width:1100px;margin:0 auto;padding:20px 28px 72px">
+      <div style="text-align:center;max-width:600px;margin:0 auto 36px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:#0D7377;letter-spacing:.04em;margin-bottom:14px">05 — VS CLOSED SAAS</div>
+        <h2 style="font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:800;margin:0">Same signal.<br>Without the surveillance tax.</h2>
+      </div>
+      <div style="border:1px solid #E7E5E0;border-radius:18px;background:#fff;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr">
+          <div style="padding:18px 22px;border-bottom:1px solid #EFEDE8"></div>
+          <div style="padding:18px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;background:#F7FBFA"><div style="font-weight:800;font-size:16px;color:#0D7377">Sondar</div><div style="font-size:11.5px;color:#5C6470;margin-top:2px">self-hosted</div></div>
+          <div style="padding:18px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center"><div style="font-weight:700;font-size:16px;color:#5C6470">Closed SaaS</div><div style="font-size:11.5px;color:#8a8f98;margin-top:2px">Mailtrack, etc.</div></div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;font-size:14.5px;font-weight:600;color:#16181D">Your data stays on your server</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;background:#F7FBFA;color:#16A34A;font-weight:700">✓</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;color:#c9c7c0;font-weight:700">✕</div>
+
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;font-size:14.5px;font-weight:600;color:#16181D">Honest confidence levels</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;background:#F7FBFA;color:#16A34A;font-weight:700">✓</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;font-size:12.5px;color:#8a8f98">inflated opens</div>
+
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;font-size:14.5px;font-weight:600;color:#16181D">Webhooks (Slack, n8n, Discord)</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;background:#F7FBFA;color:#16A34A;font-weight:700">✓</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;font-size:12.5px;color:#8a8f98">paid tiers only</div>
+
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;font-size:14.5px;font-weight:600;color:#16181D">Auditable, open-source code</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;background:#F7FBFA;color:#16A34A;font-weight:700">✓</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;color:#c9c7c0;font-weight:700">✕</div>
+
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;font-size:14.5px;font-weight:600;color:#16181D">GDPR-safe by architecture</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;background:#F7FBFA;color:#16A34A;font-weight:700">✓</div>
+          <div style="padding:16px 22px;border-bottom:1px solid #EFEDE8;border-left:1px solid #EFEDE8;text-align:center;font-size:12.5px;color:#8a8f98">DPA required</div>
+
+          <div style="padding:16px 22px;font-size:14.5px;font-weight:600;color:#16181D">Monthly cost per seat</div>
+          <div style="padding:16px 22px;border-left:1px solid #EFEDE8;text-align:center;background:#F7FBFA;font-family:'JetBrains Mono',monospace;font-weight:600;color:#0D7377">$0</div>
+          <div style="padding:16px 22px;border-left:1px solid #EFEDE8;text-align:center;font-family:'JetBrains Mono',monospace;color:#5C6470">$5–29</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA + FOOTER ===== -->
+    <section style="background:#111318;color:#e9e7e2;position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse 70% 100% at 50% 0%,#000,transparent);mask-image:radial-gradient(ellipse 70% 100% at 50% 0%,#000,transparent)"></div>
+      <div style="max-width:1240px;margin:0 auto;padding:80px 28px 40px;position:relative">
+        <div style="text-align:center;max-width:640px;margin:0 auto 64px">
+          <h2 style="font-size:44px;line-height:1.06;letter-spacing:-.03em;font-weight:800;margin:0 0 18px;color:#fff">Track the truth.<br>Host it yourself.</h2>
+          <p style="font-size:17px;color:#a7adba;margin:0 0 30px">Open the dashboard, or spin up your own instance in a minute.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button onClick="{{ openApp }}" style="padding:14px 24px;border:none;border-radius:11px;background:#0D7377;color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer" style-hover="background:#0f8286">Open the live dashboard</button>
+            <div onClick="{{ copyDocker }}" style="display:inline-flex;align-items:center;gap:12px;padding:13px 18px;border:1px solid #262a33;border-radius:11px;background:#0b0d11;cursor:pointer" style-hover="border-color:#0D7377"><span style="color:#2F9E9E;font-family:'JetBrains Mono',monospace;font-size:13px">$</span><span style="color:#e9e7e2;font-family:'JetBrains Mono',monospace;font-size:13px">docker compose up -d sondar</span><span style="color:#6b7280;font-family:'JetBrains Mono',monospace;font-size:11px">{{ dockerCopyLabel }}</span></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:32px;border-top:1px solid #1c1f27">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="position:relative;width:22px;height:22px;display:grid;place-items:center"><div style="position:absolute;inset:0;border:2px solid #2F9E9E;border-radius:50%"></div><div style="width:5px;height:5px;border-radius:50%;background:#2F9E9E"></div></div>
+            <span style="font-weight:800;font-size:16px;color:#fff">Sondar</span>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6b7280">Honest email tracking · self-hosted · AGPL-3.0</span>
+          <div style="margin-left:auto;display:flex;gap:22px;font-size:13.5px">
+            <a href="https://github.com" target="_blank" style="color:#a7adba">GitHub</a>
+            <a href="#" style="color:#a7adba">Docs</a>
+            <a href="#" style="color:#a7adba">Privacy</a>
+            <a href="#compare" style="color:#a7adba">Compare</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+  <div data-navgrid style="max-width:1240px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:212px 1fr;min-height:calc(100vh - 64px)">
+
+    <aside style="padding:26px 20px 26px 0;border-right:1px solid #E7E5E0">
+      <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:3px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a8f98;padding:0 12px 8px">Workspace</div>
+        <sc-for list="{{ navItems }}" as="nav" hint-placeholder-count="4">
+          <button onClick="{{ nav.go }}" style="{{ nav.style }}">
+            <span style="width:16px;text-align:center;font-size:13px">{{ nav.icon }}</span>
+            <span style="flex:1;text-align:left">{{ nav.label }}</span>
+            <sc-if value="{{ nav.badge }}" hint-placeholder-val="0"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:20px;background:{{ nav.badgeBg }};color:{{ nav.badgeColor }}">{{ nav.badge }}</span></sc-if>
+          </button>
+        </sc-for>
+        <div style="margin-top:24px;padding:13px;border:1px solid #E7E5E0;border-radius:12px;background:#fff">
+          <div style="font-size:12px;color:#5C6470;font-weight:600;margin-bottom:9px">This server</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="width:7px;height:7px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 3px #16A34A22"></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#16181D">sondar.local</span></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">v1.4.2 · up 21d · AGPL</div>
+        </div>
+      </div>
+    </aside>
+
+    <main style="padding:26px 0 40px 28px;min-width:0">
+
+      <!-- INBOX -->
+      <sc-if value="{{ isInbox }}" hint-placeholder-val="{{ true }}">
+      <div style="animation:sdrIn .3s ease both">
+        <div style="display:flex;align-items:flex-end;gap:16px;margin-bottom:22px">
+          <div>
+            <h2 style="font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px">Tracked emails</h2>
+            <p style="margin:0;color:#5C6470;font-size:14px">8 tracked · <span style="color:#15803d;font-weight:600">5 opened</span> · <span style="color:#2f43a8;font-weight:600">3 clicked</span> · <span style="color:#b45309;font-weight:600">2 possible</span></p>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:9px">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid #E7E5E0;border-radius:9px;background:#fff;color:#8a8f98;font-size:13.5px;font-family:'JetBrains Mono',monospace">⌕ search</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid #E7E5E0;border-radius:9px;background:#fff;color:#16181D;font-size:13.5px;font-weight:600">All status ⌄</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:22px 1.7fr 1fr 108px 132px;gap:14px;padding:0 16px 10px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a8f98">
+          <span></span><span>Subject</span><span>Recipient</span><span>Sent</span><span>Status</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ inboxRows }}" as="row" hint-placeholder-count="6">
+            <div onClick="{{ row.open }}" style="{{ row.rowStyle }}" style-hover="border-color:#0D7377;box-shadow:0 4px 14px -8px rgba(13,115,119,.4)">
+              <div style="display:flex;flex-direction:column;gap:3px;width:22px">
+                <sc-for list="{{ row.pipeline }}" as="seg" hint-placeholder-count="4">
+                  <div style="{{ seg.segStyle }}"></div>
+                </sc-for>
+              </div>
+              <div style="min-width:0">
+                <div style="font-size:14.5px;font-weight:600;color:#16181D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ row.subject }}</div>
+                <div style="display:flex;gap:12px;margin-top:3px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8a8f98">
+                  <span>◉ {{ row.opens }}</span><span>→ {{ row.clicks }}</span>
+                </div>
+              </div>
+              <div style="min-width:0">
+                <div style="font-size:13.5px;font-weight:600;color:#16181D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ row.recipLabel }}</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8a8f98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ row.toEmail }}</div>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#5C6470">{{ row.sentAt }}</div>
+              <div>
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:{{ row.statusBg }};color:{{ row.statusColor }};font-size:12px;font-weight:600">
+                  <span style="width:6px;height:6px;border-radius:50%;background:{{ row.statusDot }}"></span>{{ row.statusLabel }}
+                </span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- DETAIL -->
+      <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ true }}">
+      <div style="animation:sdrIn .3s ease both">
+        <button onClick="{{ detail.back }}" style="display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #E7E5E0;border-radius:9px;background:#fff;color:#5C6470;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:18px" style-hover="border-color:#16181D;color:#16181D">← Back to tracked</button>
+        <div data-col2 style="display:grid;grid-template-columns:1.3fr .9fr;gap:24px;align-items:start">
+          <div>
+            <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:6px">
+              <h2 style="font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.15;flex:1">{{ detail.subject }}</h2>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5C6470">
+              <span>Sent {{ detail.sentAt }}</span><span>·</span><span>◉ {{ detail.opens }} opens</span><span>·</span><span>→ {{ detail.clicks }} clicks</span>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+              <h3 style="font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a8f98;margin:0">Event timeline</h3>
+              <div style="flex:1;height:1px;background:#EFEDE8"></div>
+            </div>
+            <div style="position:relative;padding-left:8px">
+              <sc-for list="{{ detail.timeline }}" as="ev" hint-placeholder-count="4">
+                <div style="position:relative;display:grid;grid-template-columns:20px 1fr;gap:16px;padding-bottom:20px">
+                  <div style="display:flex;flex-direction:column;align-items:center">
+                    <span style="width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid {{ ev.dotColor }};color:{{ ev.dotColor }};display:grid;place-items:center;font-size:11px;font-weight:700;z-index:1">{{ ev.icon }}</span>
+                    <sc-if value="{{ ev.isLast }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+                    <div style="width:2px;flex:1;background:#EFEDE8;margin-top:2px"></div>
+                  </div>
+                  <div style="padding-top:0">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                      <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#0D7377;font-weight:600">{{ ev.t }}</span>
+                      <span style="font-size:14.5px;font-weight:600;color:#16181D">{{ ev.label }}</span>
+                      <sc-if value="{{ ev.hasConf }}" hint-placeholder-val="{{ false }}">
+                        <span style="padding:2px 9px;border-radius:20px;background:{{ ev.confBg }};color:{{ ev.confTc }};font-size:11px;font-weight:700">{{ ev.confLabel }}</span>
+                      </sc-if>
+                    </div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#8a8f98;margin-top:3px">{{ ev.detail }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="border:1px solid #EFEDE8;border-radius:14px;background:#fff;padding:16px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a8f98;margin-bottom:12px">Confidence</div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                <span style="width:12px;height:12px;border-radius:50%;background:{{ detail.confColor }};box-shadow:0 0 0 4px {{ detail.confBg }}"></span>
+                <span style="font-size:16px;font-weight:700;color:#16181D">{{ detail.confLabel }}</span>
+              </div>
+              <p style="margin:0;font-size:12.5px;line-height:1.5;color:#5C6470">Both a tracking pixel <strong style="color:#16181D">and</strong> a confirmed link click were recorded from the same client. Sondar never counts a prefetch or proxy load as a confirmed open.</p>
+            </div>
+            <div style="border:1px solid #EFEDE8;border-radius:14px;background:#fff;padding:16px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+                <span style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a8f98">Recipients</span>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">· {{ detail.recipCount }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <sc-for list="{{ detail.recipients }}" as="r" hint-placeholder-count="1">
+                  <div style="display:flex;align-items:center;gap:11px">
+                    <span style="width:30px;height:30px;border-radius:50%;background:#EAF3F3;color:#0D7377;display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0">{{ r.initials }}</span>
+                    <div style="min-width:0;flex:1">
+                      <div style="font-size:13.5px;font-weight:600;color:#16181D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</div>
+                      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.email }}</div>
+                    </div>
+                    <div style="text-align:right">
+                      <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:20px;background:{{ r.statusBg }};color:{{ r.statusColor }};font-size:11px;font-weight:600"><span style="width:5px;height:5px;border-radius:50%;background:{{ r.statusDot }}"></span>{{ r.statusLabel }}</span>
+                      <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8a8f98;margin-top:3px">{{ r.at }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- FEED -->
+      <sc-if value="{{ isFeed }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:sdrIn .3s ease both;max-width:660px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+          <div>
+            <h2 style="font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px">Live activity</h2>
+            <p style="margin:0;color:#5C6470;font-size:14px">Opens and clicks stream in as they happen.</p>
+          </div>
+          <span style="margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:20px;background:#FBF1E3;color:#b45309;font-size:12.5px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:#D97706;animation:sdrBlink 1.4s infinite"></span>Streaming</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <sc-for list="{{ feedItems }}" as="f" hint-placeholder-count="6">
+            <div style="{{ f.itemStyle }}">
+              <span style="width:9px;height:9px;border-radius:50%;background:{{ f.dot }};box-shadow:0 0 0 4px {{ f.dot }}22;flex-shrink:0"></span>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:14px;color:#16181D"><strong style="font-weight:600">{{ f.who }}</strong> <span style="color:#5C6470">{{ f.act }}</span> <strong style="font-weight:600">{{ f.subj }}</strong></div>
+              </div>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8a8f98;flex-shrink:0">{{ f.ago }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ANALYTICS -->
+      <sc-if value="{{ isAnalytics }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:sdrIn .3s ease both">
+        <div style="margin-bottom:22px">
+          <h2 style="font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px">Analytics</h2>
+          <p style="margin:0;color:#5C6470;font-size:14px">Confirmed signals only — proxy loads and self-opens are filtered out.</p>
+        </div>
+        <div data-stat4 style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+          <sc-for list="{{ an.stats }}" as="s" hint-placeholder-count="4">
+            <div style="border:1px solid #EFEDE8;border-radius:14px;background:#fff;padding:16px">
+              <div style="font-size:12px;color:#5C6470;font-weight:600;margin-bottom:8px">{{ s.label }}</div>
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <span style="font-size:27px;font-weight:800;letter-spacing:-.02em;color:#16181D">{{ s.val }}</span>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98;margin-top:4px">{{ s.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div data-analytics2 style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+          <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:20px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#16181D">Best send times</div>
+                <div style="font-size:12.5px;color:#5C6470;margin-top:2px">Open &amp; click rate by hour sent</div>
+              </div>
+              <div style="display:flex;gap:14px;font-size:11.5px;font-weight:600">
+                <span style="display:flex;align-items:center;gap:6px;color:#5C6470"><span style="width:9px;height:9px;border-radius:2px;background:#16A34A"></span>Open</span>
+                <span style="display:flex;align-items:center;gap:6px;color:#5C6470"><span style="width:9px;height:9px;border-radius:2px;background:#3B5BDB"></span>Click</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:14px;height:172px;padding-top:8px">
+              <sc-for list="{{ an.bars }}" as="b" hint-placeholder-count="8">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
+                  <div style="width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center;height:100%">
+                    <div style="width:11px;height:{{ b.openH }}px;background:#16A34A;border-radius:3px 3px 0 0;opacity:.9"></div>
+                    <div style="width:11px;height:{{ b.clickH }}px;background:#3B5BDB;border-radius:3px 3px 0 0;opacity:.85"></div>
+                  </div>
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8f98">{{ b.h }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="border:1px solid #EFEDE8;border-radius:16px;background:#fff;padding:20px;display:flex;flex-direction:column">
+            <div style="font-size:15px;font-weight:700;color:#16181D">Open-rate trend</div>
+            <div style="font-size:12.5px;color:#5C6470;margin-top:2px;margin-bottom:14px">Last 14 days</div>
+            <svg viewBox="0 0 100 44" preserveAspectRatio="none" style="width:100%;height:110px;overflow:visible">
+              <defs><linearGradient id="sparkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D7377" stop-opacity=".22"/><stop offset="1" stop-color="#0D7377" stop-opacity="0"/></linearGradient></defs>
+              <polygon points="{{ an.spark.area }}" fill="url(#sparkg)" transform="scale(1,0.44)"></polygon>
+              <polyline points="{{ an.spark.pts }}" fill="none" stroke="#0D7377" stroke-width="1.6" vector-effect="non-scaling-stroke" transform="scale(1,0.44)" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+            <div style="margin-top:auto;padding-top:16px;border-top:1px solid #EFEDE8">
+              <div style="font-size:12px;color:#5C6470;font-weight:600;margin-bottom:4px">Peak engagement window</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600;color:#0D7377">{{ an.bestTime }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- WEBHOOKS -->
+      <sc-if value="{{ isWebhooks }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:sdrIn .3s ease both;max-width:720px">
+        <div style="margin-bottom:22px">
+          <h2 style="font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px">Webhooks &amp; integrations</h2>
+          <p style="margin:0;color:#5C6470;font-size:14px">Fire a POST the instant an email is opened or a link is clicked. Webhook-first, no polling.</p>
+        </div>
+
+        <div style="border:1px solid #EFEDE8;border-radius:16px;background:#16181D;padding:18px;margin-bottom:20px;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="width:9px;height:9px;border-radius:50%;background:#0D7377"></span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#7c8492">POST payload · on open event</span>
+            <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#16A34A">200 OK · 84ms</span>
+          </div>
+          <pre style="margin:0;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.65;color:#e9e7e2;overflow-x:auto"><span style="color:#7c8492">{</span>
+  <span style="color:#5fb3b6">"event"</span>: <span style="color:#8fd19e">"email.opened"</span>,
+  <span style="color:#5fb3b6">"confidence"</span>: <span style="color:#8fd19e">"high"</span>,
+  <span style="color:#5fb3b6">"subject"</span>: <span style="color:#8fd19e">"Q3 partnership proposal"</span>,
+  <span style="color:#5fb3b6">"recipient"</span>: <span style="color:#8fd19e">"dana@meridian.co"</span>,
+  <span style="color:#5fb3b6">"client"</span>: <span style="color:#8fd19e">"Gmail · macOS · Chrome"</span>,
+  <span style="color:#5fb3b6">"opened_at"</span>: <span style="color:#8fd19e">"2025-03-14T14:32:07Z"</span>
+<span style="color:#7c8492">}</span></pre>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <sc-for list="{{ webhooks }}" as="w" hint-placeholder-count="4">
+            <div style="{{ w.cardStyle }}">
+              <span style="width:40px;height:40px;border-radius:11px;background:#F4F3EE;display:grid;place-items:center;font-size:18px;flex-shrink:0">{{ w.icon }}</span>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:14.5px;font-weight:600;color:#16181D">{{ w.name }}</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8a8f98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.url }}</div>
+              </div>
+              <button style="padding:6px 12px;border:1px solid #E7E5E0;border-radius:8px;background:#fff;color:#0D7377;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0" style-hover="border-color:#0D7377;background:#F7FBFA">Test-fire</button>
+              <div style="{{ w.toggleStyle }}"><div style="{{ w.knobStyle }}"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+    </main>
+  </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    view: 'landing',
+    screen: 'inbox',
+    selId: 'e1',
+    dockerCopied: false,
+    stars: '4,812',
+    heroLast: 'Sent · proposal-v3.pdf',
+    heroConf: { label: 'High · pixel + click', color: '#16A34A' },
+    liveTick: 0,
+  };
+
+  // ---------- data ----------
+  emails() {
+    return [
+      { id:'e1', subject:'Q3 partnership proposal — next steps', to:'Dana Whitfield', toEmail:'dana@meridian.co', extra:0, status:'clicked', sentAt:'Today 14:28', opens:4, clicks:1, conf:'high',
+        recipients:[{name:'Dana Whitfield',email:'dana@meridian.co',status:'clicked',conf:'high',opens:4,at:'14:35:02'}],
+        timeline:[
+          {t:'14:28:11',type:'sent',label:'Sent from Gmail',detail:'proposal-v3.pdf attached',conf:null},
+          {t:'14:28:13',type:'delivered',label:'Delivered',detail:'Accepted by mx.google.com',conf:null},
+          {t:'14:32:07',type:'opened',label:'Opened',detail:'Gmail on macOS · Chrome',conf:'high'},
+          {t:'14:33:40',type:'opened',label:'Reopened',detail:'2nd view, same client',conf:'high'},
+          {t:'14:35:02',type:'clicked',label:'Clicked link',detail:'meridian.co/deck → 302',conf:'high'},
+        ]},
+      { id:'e2', subject:'Invoice #2041 — March retainer', to:'Priya Nair', toEmail:'priya@northloop.io', extra:0, status:'opened', sentAt:'Today 11:02', opens:2, clicks:0, conf:'possible',
+        recipients:[{name:'Priya Nair',email:'priya@northloop.io',status:'opened',conf:'possible',opens:2,at:'11:04:20'}],
+        timeline:[
+          {t:'11:02:00',type:'sent',label:'Sent from Gmail',detail:'invoice-2041.pdf attached',conf:null},
+          {t:'11:02:02',type:'delivered',label:'Delivered',detail:'Accepted by mx.northloop.io',conf:null},
+          {t:'11:04:20',type:'opened',label:'Possibly opened',detail:'Apple Mail Privacy proxy · prefetch',conf:'possible'},
+        ]},
+      { id:'e3', subject:'Design review — v2 handoff', to:'Marcus Lee', toEmail:'marcus@figstudio.com', extra:2, status:'opened', sentAt:'Today 09:47', opens:6, clicks:2, conf:'high',
+        recipients:[
+          {name:'Marcus Lee',email:'marcus@figstudio.com',status:'clicked',conf:'high',opens:3,at:'09:51:10'},
+          {name:'Sofia Reyes',email:'sofia@figstudio.com',status:'opened',conf:'high',opens:2,at:'10:12:44'},
+          {name:'Tom Alvarez',email:'tom@figstudio.com',status:'possible',conf:'possible',opens:1,at:'10:40:00'},
+        ],
+        timeline:[
+          {t:'09:47:30',type:'sent',label:'Sent to 3 recipients',detail:'figstudio.com group',conf:null},
+          {t:'09:47:33',type:'delivered',label:'Delivered',detail:'All 3 accepted',conf:null},
+          {t:'09:51:10',type:'opened',label:'Marcus opened',detail:'Gmail on iOS',conf:'high'},
+          {t:'09:52:02',type:'clicked',label:'Marcus clicked',detail:'figstudio.com/v2 → 200',conf:'high'},
+          {t:'10:12:44',type:'opened',label:'Sofia opened',detail:'Gmail web · Chrome',conf:'high'},
+        ]},
+      { id:'e4', subject:'Re: Contract redlines (legal)', to:'Helena Voss', toEmail:'h.voss@brandt-legal.de', extra:0, status:'delivered', sentAt:'Today 08:15', opens:0, clicks:0, conf:'none',
+        recipients:[{name:'Helena Voss',email:'h.voss@brandt-legal.de',status:'delivered',conf:'none',opens:0,at:'—'}],
+        timeline:[
+          {t:'08:15:00',type:'sent',label:'Sent from Gmail',detail:'redlines-final.docx attached',conf:null},
+          {t:'08:15:04',type:'delivered',label:'Delivered',detail:'Accepted by mx.brandt-legal.de',conf:null},
+        ]},
+      { id:'e5', subject:'Onboarding call — Thursday 3pm?', to:'Jules Okonkwo', toEmail:'jules@acme.io', extra:0, status:'clicked', sentAt:'Yest 16:40', opens:3, clicks:1, conf:'high',
+        recipients:[{name:'Jules Okonkwo',email:'jules@acme.io',status:'clicked',conf:'high',opens:3,at:'16:58:11'}],
+        timeline:[
+          {t:'16:40:00',type:'sent',label:'Sent from Gmail',detail:'calendar link included',conf:null},
+          {t:'16:40:03',type:'delivered',label:'Delivered',detail:'Accepted by mx.acme.io',conf:null},
+          {t:'16:51:22',type:'opened',label:'Opened',detail:'Gmail on Android',conf:'high'},
+          {t:'16:58:11',type:'clicked',label:'Clicked',detail:'cal.sondar.dev/book → 200',conf:'high'},
+        ]},
+      { id:'e6', subject:'Monthly report — February metrics', to:'Board list', toEmail:'board@northloop.io', extra:4, status:'opened', sentAt:'Yest 10:00', opens:9, clicks:3, conf:'high',
+        recipients:[
+          {name:'Priya Nair',email:'priya@northloop.io',status:'clicked',conf:'high',opens:2,at:'10:04:00'},
+          {name:'Alex Kim',email:'alex@northloop.io',status:'opened',conf:'high',opens:3,at:'10:15:00'},
+          {name:'R. Osei',email:'osei@northloop.io',status:'possible',conf:'possible',opens:1,at:'11:00:00'},
+        ],
+        timeline:[
+          {t:'10:00:00',type:'sent',label:'Sent to 5 recipients',detail:'board@northloop.io',conf:null},
+          {t:'10:04:00',type:'clicked',label:'Priya clicked dashboard',detail:'app.northloop.io → 200',conf:'high'},
+          {t:'10:15:00',type:'opened',label:'Alex opened',detail:'Gmail web',conf:'high'},
+        ]},
+      { id:'e7', subject:'Following up on my last note', to:'Wei Chen', toEmail:'wei@vertexlabs.com', extra:0, status:'sent', sentAt:'Yest 09:12', opens:0, clicks:0, conf:'none',
+        recipients:[{name:'Wei Chen',email:'wei@vertexlabs.com',status:'sent',conf:'none',opens:0,at:'—'}],
+        timeline:[
+          {t:'09:12:00',type:'sent',label:'Sent from Gmail',detail:'plain follow-up',conf:null},
+        ]},
+      { id:'e8', subject:'Welcome to the beta 🎉', to:'Nina Torres', toEmail:'nina@studio-nine.co', extra:0, status:'opened', sentAt:'Mon 15:30', opens:1, clicks:0, conf:'possible',
+        recipients:[{name:'Nina Torres',email:'nina@studio-nine.co',status:'possible',conf:'possible',opens:1,at:'15:44:00'}],
+        timeline:[
+          {t:'15:30:00',type:'sent',label:'Sent from Gmail',detail:'welcome sequence #1',conf:null},
+          {t:'15:30:02',type:'delivered',label:'Delivered',detail:'Accepted',conf:null},
+          {t:'15:44:00',type:'opened',label:'Possibly opened',detail:'Gmail image proxy · unconfirmed',conf:'possible'},
+        ]},
+    ];
+  }
+
+  statusMeta(s){
+    const m={
+      sent:{label:'Sent',color:'#5C6470',bg:'#F1F0EB',dot:'#9aa0a8'},
+      delivered:{label:'Delivered',color:'#5C6470',bg:'#F1F0EB',dot:'#5C6470'},
+      opened:{label:'Opened',color:'#15803d',bg:'#EAF6EE',dot:'#16A34A'},
+      possible:{label:'Possibly opened',color:'#b45309',bg:'#FBF1E3',dot:'#D97706'},
+      clicked:{label:'Clicked',color:'#2f43a8',bg:'#EAEDFA',dot:'#3B5BDB'},
+      none:{label:'—',color:'#9aa0a8',bg:'#F1F0EB',dot:'#c9c7c0'},
+    };
+    return m[s]||m.sent;
+  }
+  confMeta(c){
+    const m={
+      high:{label:'High confidence',color:'#16A34A',bg:'#EAF6EE',tc:'#15803d'},
+      possible:{label:'Possibly opened',color:'#D97706',bg:'#FBF1E3',tc:'#b45309'},
+      none:{label:'No signal yet',color:'#c9c7c0',bg:'#F1F0EB',tc:'#9aa0a8'},
+    };
+    return m[c]||m.none;
+  }
+
+  // ---------- nav / view ----------
+  componentDidMount(){
+    this._liveTimer = setInterval(()=>{
+      this.setState(s=>({liveTick:s.liveTick+1}));
+    }, 2600);
+    this._startHero();
+  }
+  componentWillUnmount(){
+    clearInterval(this._liveTimer);
+    if(this._raf) cancelAnimationFrame(this._raf);
+  }
+
+  _startHero(){
+    const tick = ()=>{
+      const c = this._heroCanvas;
+      if(!c){ this._raf = requestAnimationFrame(tick); return; }
+      this._drawHero();
+      this._raf = requestAnimationFrame(tick);
+    };
+    this._raf = requestAnimationFrame(tick);
+  }
+
+  _setupHero(canvas){
+    if(!canvas || this._heroCanvas===canvas) return;
+    this._heroCanvas = canvas;
+    this._heroStart = performance.now();
+    this._packets = [];
+    this._pings = [];
+    this._lastSpawn = 0;
+    this._reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  _drawHero(){
+    const canvas = this._heroCanvas;
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio||1, 2);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if(canvas.width !== w*dpr){ canvas.width = w*dpr; canvas.height = h*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    const now = performance.now();
+    const t = (now - this._heroStart)/1000;
+
+    const sx = w*0.16, sy = h*0.5;
+    const recips = [
+      {x:w*0.84, y:h*0.24, conf:'high'},
+      {x:w*0.86, y:h*0.52, conf:'high'},
+      {x:w*0.83, y:h*0.80, conf:'possible'},
+    ];
+
+    // connection lines
+    recips.forEach(r=>{
+      const mx=(sx+r.x)/2, cpy=(sy+r.y)/2 - 26;
+      ctx.beginPath();
+      ctx.moveTo(sx,sy);
+      ctx.quadraticCurveTo(mx,cpy,r.x,r.y);
+      ctx.strokeStyle='rgba(13,115,119,0.14)';
+      ctx.lineWidth=1.2;
+      ctx.setLineDash([4,5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // spawn packets
+    if(!this._reduced && now - this._lastSpawn > 1500){
+      this._lastSpawn = now;
+      const ri = Math.floor(Math.random()*recips.length);
+      this._packets.push({ri, born:now, dur:1400+Math.random()*300});
+    }
+
+    // packets
+    this._packets = this._packets.filter(p=>{
+      const r = recips[p.ri];
+      const prog = (now - p.born)/p.dur;
+      if(prog>=1){
+        // arrival -> schedule ping (open) after delay
+        const openDelay = r.conf==='possible' ? 900 : 500;
+        this._pings.push({x:r.x,y:r.y,born:now+openDelay,conf:r.conf,fired:false});
+        // update label
+        const label = r.conf==='possible' ? 'Possibly opened · proxy' : 'Opened · Gmail';
+        this._lastLabelPending = {label, conf:r.conf, at: now+openDelay};
+        return false;
+      }
+      const mx=(sx+r.x)/2, cpy=(sy+r.y)/2 - 26;
+      const e = prog<0.5 ? 2*prog*prog : 1-Math.pow(-2*prog+2,2)/2;
+      const px = (1-e)*(1-e)*sx + 2*(1-e)*e*mx + e*e*r.x;
+      const py = (1-e)*(1-e)*sy + 2*(1-e)*e*cpy + e*e*r.y;
+      // trail
+      for(let i=1;i<=6;i++){
+        const te = Math.max(0,e - i*0.05);
+        const tx = (1-te)*(1-te)*sx + 2*(1-te)*te*mx + te*te*r.x;
+        const ty = (1-te)*(1-te)*sy + 2*(1-te)*te*cpy + te*te*r.y;
+        ctx.beginPath();ctx.arc(tx,ty,3.2,0,7);ctx.fillStyle=`rgba(13,115,119,${0.10*(1-i/6)})`;ctx.fill();
+      }
+      ctx.beginPath();ctx.arc(px,py,3.6,0,7);
+      ctx.fillStyle='#0D7377';ctx.shadowColor='rgba(13,115,119,.6)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
+      return true;
+    });
+
+    // pings (opens radiating back)
+    this._pings = this._pings.filter(p=>{
+      if(now < p.born) return true;
+      const age = (now - p.born)/1200;
+      if(age>=1) return false;
+      if(!p.fired){
+        p.fired=true;
+        if(this._lastLabelPending){
+          const lp=this._lastLabelPending;
+          this.setState({heroLast: lp.label, heroConf: lp.conf==='possible'?{label:'Possible · proxy detected',color:'#D97706'}:{label:'High · pixel confirmed',color:'#16A34A'}});
+          this._lastLabelPending=null;
+        }
+      }
+      const col = p.conf==='possible' ? '217,119,6' : '22,163,74';
+      const rad = 6 + age*30;
+      ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);
+      ctx.strokeStyle=`rgba(${col},${0.55*(1-age)})`;ctx.lineWidth=2;ctx.stroke();
+      const rad2 = 6 + age*18;
+      ctx.beginPath();ctx.arc(p.x,p.y,rad2,0,7);
+      ctx.strokeStyle=`rgba(${col},${0.3*(1-age)})`;ctx.lineWidth=1.4;ctx.stroke();
+      return true;
+    });
+
+    // recipient nodes
+    recips.forEach(r=>{
+      const col = r.conf==='possible' ? '#D97706' : '#16A34A';
+      ctx.beginPath();ctx.arc(r.x,r.y,15,0,7);ctx.fillStyle='#fff';ctx.strokeStyle='#E7E5E0';ctx.lineWidth=1.4;ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(r.x,r.y,5,0,7);ctx.fillStyle=col;ctx.fill();
+    });
+
+    // sender node
+    const pulse = 15 + Math.sin(t*2)*2;
+    ctx.beginPath();ctx.arc(sx,sy,pulse+6,0,7);ctx.fillStyle='rgba(13,115,119,0.08)';ctx.fill();
+    ctx.beginPath();ctx.arc(sx,sy,18,0,7);ctx.fillStyle='#0D7377';ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='600 13px "JetBrains Mono", monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('✉', sx, sy+1);
+  }
+
+  toggleView = ()=> this.setState(s=>({view: s.view==='landing'?'app':'landing'}));
+  goHome = ()=> this.setState({view:'landing'});
+  openApp = ()=> this.setState({view:'app', screen:'inbox'});
+  go(screen){ this.setState({screen, selId: screen==='detail'?this.state.selId:this.state.selId}); }
+  openEmail = (id)=> this.setState({screen:'detail', selId:id});
+
+  copyDocker = ()=>{
+    try{ navigator.clipboard && navigator.clipboard.writeText('docker compose up -d sondar'); }catch(e){}
+    this.setState({dockerCopied:true});
+    clearTimeout(this._dt);
+    this._dt = setTimeout(()=>this.setState({dockerCopied:false}), 1600);
+  };
+
+  navItems(){
+    const scr = this.state.screen;
+    const items = [
+      {key:'inbox', icon:'✉', label:'Tracked', badge:'8', badgeBg:'#EAF6EE', badgeColor:'#15803d'},
+      {key:'feed', icon:'⚡', label:'Live feed', badge:'live', badgeBg:'#FBF1E3', badgeColor:'#b45309'},
+      {key:'analytics', icon:'▦', label:'Analytics', badge:0},
+      {key:'webhooks', icon:'⇄', label:'Webhooks', badge:0},
+    ];
+    return items.map(it=>{
+      const active = (scr===it.key)||(it.key==='inbox'&&scr==='detail');
+      return {
+        icon:it.icon, label:it.label, badge:it.badge, badgeBg:it.badgeBg, badgeColor:it.badgeColor,
+        go: ()=>this.go(it.key),
+        style:`display:flex;align-items:center;gap:10px;padding:9px 12px;border:none;border-radius:9px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:${active?600:500};background:${active?'#EAF3F3':'transparent'};color:${active?'#0D7377':'#5C6470'};transition:background .12s`,
+      };
+    });
+  }
+
+  // ---------- app view models ----------
+  inboxRows(){
+    return this.emails().map(e=>{
+      const sm = this.statusMeta(e.status);
+      const cm = this.confMeta(e.conf);
+      const recipLabel = e.extra>0 ? `${e.to} +${e.extra}` : e.to;
+      return {
+        id:e.id, subject:e.subject, recipLabel, toEmail:e.toEmail, sentAt:e.sentAt,
+        opens:e.opens, clicks:e.clicks,
+        statusLabel:sm.label, statusColor:sm.color, statusBg:sm.bg, statusDot:sm.dot,
+        confLabel:cm.label, confColor:cm.color, confBg:cm.bg, confTc:cm.tc, conf:e.conf,
+        open: ()=>this.openEmail(e.id),
+        rowStyle:`display:grid;grid-template-columns:22px 1.7fr 1fr 108px 132px;gap:14px;align-items:center;padding:14px 16px;border:1px solid #EFEDE8;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .12s,box-shadow .12s`,
+        pipeline: this.pipeline(e.status),
+      };
+    });
+  }
+  pipeline(status){
+    const order=['sent','delivered','opened','clicked'];
+    const norm = status==='possible'?'opened':status;
+    const idx = order.indexOf(norm);
+    return order.map((step,i)=>{
+      const reached = i<=idx;
+      let col = '#E7E5E0';
+      if(reached){ col = step==='opened'?(status==='possible'?'#D97706':'#16A34A') : step==='clicked'?'#3B5BDB':'#0D7377'; }
+      return {reached, color:col, key:step,
+        segStyle:`height:4px;border-radius:3px;flex:1;background:${col}`};
+    });
+  }
+  selEmail(){ return this.emails().find(e=>e.id===this.state.selId) || this.emails()[0]; }
+  detailVM(){
+    const e = this.selEmail();
+    const cm = this.confMeta(e.conf);
+    return {
+      subject:e.subject, sentAt:e.sentAt, opens:e.opens, clicks:e.clicks,
+      confLabel:cm.label, confBg:cm.bg, confTc:cm.tc, confColor:cm.color,
+      recipCount: e.recipients.length,
+      isGroup: e.recipients.length>1,
+      timeline: e.timeline.map((ev,i)=>{
+        const c = this.eventColor(ev.type);
+        const cmv = ev.conf?this.confMeta(ev.conf):null;
+        return {t:ev.t, label:ev.label, detail:ev.detail, dotColor:c, icon:this.eventIcon(ev.type),
+          hasConf: !!ev.conf, confTc: cmv?cmv.tc:'', confBg: cmv?cmv.bg:'', confLabel: cmv?cmv.label:'',
+          isLast: i===e.timeline.length-1};
+      }),
+      recipients: e.recipients.map(r=>{
+        const sm=this.statusMeta(r.status);
+        const initials = r.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        return {name:r.name, initials, email:r.email, at:r.at, opens:r.opens,
+          statusLabel:sm.label, statusColor:sm.color, statusBg:sm.bg, statusDot:sm.dot};
+      }),
+      back: ()=>this.go('inbox'),
+    };
+  }
+  eventColor(t){ return {sent:'#0D7377',delivered:'#5C6470',opened:'#16A34A',clicked:'#3B5BDB'}[t]||'#5C6470'; }
+  eventIcon(t){ return {sent:'↑',delivered:'✓',opened:'◉',clicked:'→'}[t]||'•'; }
+
+  feedItems(){
+    const base=[
+      {who:'Dana Whitfield',act:'clicked a link in',subj:'Q3 partnership proposal',type:'clicked',ago:'just now',conf:'high'},
+      {who:'Sofia Reyes',act:'opened',subj:'Design review — v2 handoff',type:'opened',ago:'12s ago',conf:'high'},
+      {who:'Nina Torres',act:'possibly opened',subj:'Welcome to the beta',type:'possible',ago:'40s ago',conf:'possible'},
+      {who:'Jules Okonkwo',act:'clicked a link in',subj:'Onboarding call',type:'clicked',ago:'1m ago',conf:'high'},
+      {who:'Alex Kim',act:'opened',subj:'Monthly report — February',type:'opened',ago:'2m ago',conf:'high'},
+      {who:'Priya Nair',act:'possibly opened',subj:'Invoice #2041',type:'possible',ago:'3m ago',conf:'possible'},
+      {who:'Marcus Lee',act:'reopened',subj:'Design review — v2 handoff',type:'opened',ago:'4m ago',conf:'high'},
+    ];
+    const rot = this.state.liveTick % base.length;
+    const arr = base.slice(rot).concat(base.slice(0,rot));
+    return arr.map((f,i)=>{
+      const c=this.eventColor(f.type==='possible'?'opened':f.type);
+      const col = f.type==='possible'?'#D97706':c;
+      return {...f, dot:col, isNew:i===0,
+        itemStyle:`display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid #EFEDE8;border-radius:12px;background:${i===0?'#F7FBFA':'#fff'};animation:${i===0?'sdrIn .4s ease both':'none'}`};
+    });
+  }
+
+  webhooks(){
+    return [
+      {name:'Slack — #sales-signals', url:'hooks.slack.com/services/T04…/B07…', on:true, icon:'💬', kind:'Slack'},
+      {name:'Discord — team alerts', url:'discord.com/api/webhooks/112…', on:true, icon:'🎮', kind:'Discord'},
+      {name:'n8n — CRM automation', url:'n8n.local/webhook/sondar-open', on:true, icon:'⚙', kind:'n8n'},
+      {name:'Generic endpoint', url:'api.internal.co/hooks/sondar', on:false, icon:'⇄', kind:'HTTP'},
+    ].map(w=>({...w,
+      cardStyle:`display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #EFEDE8;border-radius:14px;background:#fff`,
+      toggleStyle:`width:40px;height:23px;border-radius:20px;background:${w.on?'#0D7377':'#D9D6CF'};position:relative;cursor:pointer;transition:background .16s;flex-shrink:0`,
+      knobStyle:`position:absolute;top:2.5px;left:${w.on?'19px':'2.5px'};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .16s;box-shadow:0 1px 2px rgba(0,0,0,.2)`,
+    }));
+  }
+
+  analytics(){
+    // hourly send->open effectiveness (0-100)
+    const hours = ['6a','8a','10a','12p','2p','4p','6p','8p'];
+    const open = [22,54,78,61,88,72,40,28];
+    const click = [6,18,31,20,37,26,12,7];
+    const bars = hours.map((h,i)=>({h, open:open[i], click:click[i],
+      openH:open[i]*1.6, clickH:click[i]*1.6, best:open[i]===88}));
+    // 14-day open-rate trend sparkline
+    const trend=[58,61,55,64,70,66,72,69,74,71,78,75,80,82];
+    const max=Math.max(...trend), min=Math.min(...trend);
+    const pts = trend.map((v,i)=>{
+      const x = (i/(trend.length-1))*100;
+      const y = 100 - ((v-min)/(max-min))*100;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const area = `0,100 ${pts} 100,100`;
+    return {
+      bars,
+      stats:[
+        {label:'Open rate', val:'68.4%', delta:'+4.2', up:true, sub:'confirmed opens only'},
+        {label:'Click rate', val:'23.1%', delta:'+1.8', up:true, sub:'the reliable signal'},
+        {label:'Possible / filtered', val:'11.9%', delta:'-2.1', up:false, sub:'proxy loads excluded'},
+        {label:'Median time-to-open', val:'6m 12s', delta:'-38s', up:true, sub:'across 214 sends'},
+      ],
+      spark:{pts, area},
+      bestTime:'2:00–4:00 PM',
+    };
+  }
+
+  renderVals(){
+    const v = this.state.view;
+    const dockerLabel = this.state.dockerCopied ? '✓ copied' : 'click to copy';
+    return {
+      goHome:this.goHome, openApp:this.openApp, toggleView:this.toggleView,
+      copyDocker:this.copyDocker, dockerCopyLabel: dockerLabel,
+      stars:this.state.stars,
+      isLanding: v==='landing', isApp: v==='app',
+      viewToggleLabel: v==='landing' ? 'Open dashboard →' : '← Landing page',
+      heroCanvasRef: (el)=>this._setupHero(el),
+      heroLastEvent: this.state.heroLast,
+      heroConfLabel: this.state.heroConf.label,
+      heroConfColor: this.state.heroConf.color,
+      navItems: this.navItems(),
+      // app
+      isInbox: this.state.screen==='inbox',
+      isDetail: this.state.screen==='detail',
+      isFeed: this.state.screen==='feed',
+      isAnalytics: this.state.screen==='analytics',
+      isWebhooks: this.state.screen==='webhooks',
+      inboxRows: this.inboxRows(),
+      detail: this.detailVM(),
+      feedItems: this.feedItems(),
+      webhooks: this.webhooks(),
+      an: this.analytics(),
+    };
+  }
+}
+</script>
+</body>
+</html>
