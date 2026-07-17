@@ -1,0 +1,135 @@
+-- Sondar — Supabase schema
+--
+-- Mirrors the exported shapes in lib/data.ts (TrackedEmail, Recipient,
+-- TimelineEvent, EventType, Confidence) so page components don't change when
+-- we swap fixture reads for queries.
+--
+-- Apply with: supabase db push, or paste into the Supabase SQL editor.
+--
+-- Two access paths:
+--   * Dashboard (browser, anon key)   -> RLS restricts rows to auth.uid()
+--   * Tracking server (service_role)  -> bypasses RLS to write events
+--
+-- Enums reuse the exact string vocabulary from lib/data.ts.
+
+create extension if not exists "pgcrypto";
+
+-- ————— Enums —————
+
+do $$ begin
+  create type email_status as enum ('sent','delivered','opened','possible','clicked','none');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type confidence as enum ('high','possible','none');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type event_type as enum ('sent','delivered','opened','clicked');
+exception when duplicate_object then null; end $$;
+
+-- ————— Tables —————
+
+create table if not exists emails (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  subject     text not null,
+  status      email_status not null default 'sent',
+  conf        confidence   not null default 'none',
+  opens       integer      not null default 0,
+  clicks      integer      not null default 0,
+  sent_at     timestamptz  not null default now(),
+  created_at  timestamptz  not null default now()
+);
+
+create table if not exists recipients (
+  id           uuid primary key default gen_random_uuid(),
+  email_id     uuid not null references emails (id) on delete cascade,
+  name         text not null,
+  address      text not null,
+  status       email_status not null default 'sent',
+  conf         confidence   not null default 'none',
+  opens        integer      not null default 0,
+  -- opaque token embedded in the tracking-pixel URL (/o/<pixel_token>.gif)
+  pixel_token  text not null unique,
+  first_open_at timestamptz,
+  last_open_at  timestamptz
+);
+
+create table if not exists links (
+  id           uuid primary key default gen_random_uuid(),
+  recipient_id uuid not null references recipients (id) on delete cascade,
+  -- opaque token embedded in the rewritten link (/c/<click_token>)
+  click_token  text not null unique,
+  target_url   text not null,
+  clicks       integer not null default 0
+);
+
+-- Append-only. Drives the per-email timeline and the live activity feed.
+create table if not exists events (
+  id           uuid primary key default gen_random_uuid(),
+  recipient_id uuid not null references recipients (id) on delete cascade,
+  email_id     uuid not null references emails (id) on delete cascade,
+  type         event_type not null,
+  conf         confidence,
+  detail       text,
+  user_agent   text,
+  ip           inet,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists webhooks (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  name       text not null,
+  kind       text not null,           -- 'Slack' | 'Discord' | 'n8n' | 'HTTP'
+  url        text not null,
+  enabled    boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- ————— Indexes —————
+
+create index if not exists idx_emails_user on emails (user_id, sent_at desc);
+create index if not exists idx_recipients_email on recipients (email_id);
+create index if not exists idx_events_email on events (email_id, created_at desc);
+create index if not exists idx_events_recipient on events (recipient_id, created_at desc);
+create index if not exists idx_links_recipient on links (recipient_id);
+
+-- ————— Row-level security —————
+-- Users read/write only their own emails; child rows are gated through the
+-- parent email's user_id. The tracking server uses the service_role key, which
+-- bypasses RLS entirely, so pixel/click writes are unaffected by these policies.
+
+alter table emails     enable row level security;
+alter table recipients enable row level security;
+alter table links      enable row level security;
+alter table events     enable row level security;
+alter table webhooks   enable row level security;
+
+do $$ begin
+  create policy emails_owner on emails
+    for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy recipients_owner on recipients
+    for all using (exists (select 1 from emails e where e.id = recipients.email_id and e.user_id = auth.uid()));
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy links_owner on links
+    for all using (exists (
+      select 1 from recipients r join emails e on e.id = r.email_id
+      where r.id = links.recipient_id and e.user_id = auth.uid()));
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy events_owner on events
+    for all using (exists (select 1 from emails e where e.id = events.email_id and e.user_id = auth.uid()));
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy webhooks_owner on webhooks
+    for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+exception when duplicate_object then null; end $$;

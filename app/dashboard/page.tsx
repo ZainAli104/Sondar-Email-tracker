@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { emails, statusMeta } from "@/lib/data";
+import { statusMeta } from "@/lib/data";
+import { listEmails } from "@/lib/queries";
 import { Pipeline } from "@/components/ui";
 
-export default function InboxPage() {
+export default async function InboxPage() {
+  const emails = await listEmails();
   return (
     <div className="animate-[sdrIn_.3s_ease_both]">
       <div className="mb-[22px] flex flex-wrap items-end gap-4">

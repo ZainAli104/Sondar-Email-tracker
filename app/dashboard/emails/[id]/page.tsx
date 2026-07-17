@@ -2,17 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   confidenceMeta,
-  emails,
   eventColor,
-  getEmail,
   initials,
   statusMeta,
 } from "@/lib/data";
+import { getEmailById } from "@/lib/queries";
 import { EventGlyph } from "@/components/ui";
-
-export function generateStaticParams() {
-  return emails.map((e) => ({ id: e.id }));
-}
 
 const CONFIDENCE_EXPLAIN: Record<string, string> = {
   high: "Both a tracking pixel and a confirmed link click were recorded from the same client. Sondar never counts a prefetch or proxy load as a confirmed open.",
@@ -27,7 +22,7 @@ export default async function EmailDetail({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const email = getEmail(id);
+  const email = await getEmailById(id);
   if (!email) notFound();
 
   const cm = confidenceMeta(email.conf);
