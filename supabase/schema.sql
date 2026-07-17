@@ -6,9 +6,10 @@
 --
 -- Apply with: supabase db push, or paste into the Supabase SQL editor.
 --
--- Two access paths:
---   * Dashboard (browser, anon key)   -> RLS restricts rows to auth.uid()
---   * Tracking server (service_role)  -> bypasses RLS to write events
+-- Two access paths (Supabase's new API key system, see
+-- https://github.com/orgs/supabase/discussions/29260):
+--   * Dashboard (browser, publishable key) -> RLS restricts rows to auth.uid()
+--   * Tracking server (secret key)         -> bypasses RLS to write events
 --
 -- Enums reuse the exact string vocabulary from lib/data.ts.
 
@@ -96,10 +97,26 @@ create index if not exists idx_events_email on events (email_id, created_at desc
 create index if not exists idx_events_recipient on events (recipient_id, created_at desc);
 create index if not exists idx_links_recipient on links (recipient_id);
 
+-- ————— Data API exposure —————
+-- As of 2026-04-28, new public-schema tables are NOT auto-exposed to the Data
+-- (REST) API. The dashboard reads with the publishable key as the `authenticated`
+-- role, so grant table privileges to it explicitly; RLS below still scopes which
+-- rows are visible. `anon` gets no access — the dashboard is authenticated-only.
+-- The secret key uses a bypassrls role and is unaffected by these grants.
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete
+  on emails, recipients, links, events, webhooks
+  to authenticated;
+
 -- ————— Row-level security —————
 -- Users read/write only their own emails; child rows are gated through the
--- parent email's user_id. The tracking server uses the service_role key, which
--- bypasses RLS entirely, so pixel/click writes are unaffected by these policies.
+-- parent email's user_id. Every policy pairs an ownership predicate with the
+-- `authenticated` role — `TO authenticated` alone would be authentication
+-- without authorization (IDOR). FOR ALL policies carry WITH CHECK so a row can
+-- never be inserted/reassigned to another user. The tracking server uses the
+-- secret key, whose role bypasses RLS entirely, so pixel/click writes are
+-- unaffected by these policies.
 
 alter table emails     enable row level security;
 alter table recipients enable row level security;
@@ -109,27 +126,39 @@ alter table webhooks   enable row level security;
 
 do $$ begin
   create policy emails_owner on emails
-    for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+    for all to authenticated
+    using ((select auth.uid()) = user_id)
+    with check ((select auth.uid()) = user_id);
 exception when duplicate_object then null; end $$;
 
 do $$ begin
   create policy recipients_owner on recipients
-    for all using (exists (select 1 from emails e where e.id = recipients.email_id and e.user_id = auth.uid()));
+    for all to authenticated
+    using (exists (select 1 from emails e where e.id = recipients.email_id and e.user_id = (select auth.uid())))
+    with check (exists (select 1 from emails e where e.id = recipients.email_id and e.user_id = (select auth.uid())));
 exception when duplicate_object then null; end $$;
 
 do $$ begin
   create policy links_owner on links
-    for all using (exists (
+    for all to authenticated
+    using (exists (
       select 1 from recipients r join emails e on e.id = r.email_id
-      where r.id = links.recipient_id and e.user_id = auth.uid()));
+      where r.id = links.recipient_id and e.user_id = (select auth.uid())))
+    with check (exists (
+      select 1 from recipients r join emails e on e.id = r.email_id
+      where r.id = links.recipient_id and e.user_id = (select auth.uid())));
 exception when duplicate_object then null; end $$;
 
 do $$ begin
   create policy events_owner on events
-    for all using (exists (select 1 from emails e where e.id = events.email_id and e.user_id = auth.uid()));
+    for all to authenticated
+    using (exists (select 1 from emails e where e.id = events.email_id and e.user_id = (select auth.uid())))
+    with check (exists (select 1 from emails e where e.id = events.email_id and e.user_id = (select auth.uid())));
 exception when duplicate_object then null; end $$;
 
 do $$ begin
   create policy webhooks_owner on webhooks
-    for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+    for all to authenticated
+    using ((select auth.uid()) = user_id)
+    with check ((select auth.uid()) = user_id);
 exception when duplicate_object then null; end $$;

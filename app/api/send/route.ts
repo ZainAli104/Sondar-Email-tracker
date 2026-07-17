@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   const svc = getServiceClient();
   if (!svc) {
     return NextResponse.json(
-      { error: "Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY." },
+      { error: "Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY." },
       { status: 503 },
     );
   }
