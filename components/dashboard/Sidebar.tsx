@@ -14,7 +14,8 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { key: "inbox", href: "/dashboard", icon: "✉", label: "Tracked", badge: "8", badgeBg: "#EAF6EE", badgeColor: "#15803d" },
+  { key: "compose", href: "/compose", icon: "✎", label: "Track new" },
+  { key: "inbox", href: "/dashboard", icon: "✉", label: "Tracked" },
   { key: "feed", href: "/dashboard/activity", icon: "⚡", label: "Live feed", badge: "live", badgeBg: "#FBF1E3", badgeColor: "#b45309" },
   { key: "analytics", href: "/dashboard/analytics", icon: "▦", label: "Analytics" },
   { key: "webhooks", href: "/dashboard/webhooks", icon: "⇄", label: "Webhooks" },

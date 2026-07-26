@@ -3,7 +3,7 @@ import { Logo } from "@/components/ui";
 import CopyCommand from "./CopyCommand";
 
 const FOOTER_LINKS = [
-  { href: "https://github.com", label: "GitHub", external: true },
+  { href: "https://github.com/ZainAli104/Sondar-Email-tracker", label: "GitHub", external: true },
   { href: "#", label: "Docs" },
   { href: "#", label: "Privacy" },
   { href: "#compare", label: "Compare" },

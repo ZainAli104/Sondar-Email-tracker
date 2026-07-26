@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui";
+import AccountMenu from "@/components/AccountMenu";
 
 const STARS = "4,812";
 
@@ -17,9 +18,10 @@ const LINKS = [
  * Shared sticky nav. On the landing page it shows the section links and an
  * "Open dashboard →" CTA; inside the dashboard it flips to "← Landing page".
  */
-export default function Nav() {
+export default function Nav({ userEmail = null }: { userEmail?: string | null }) {
   const pathname = usePathname();
-  const inApp = pathname.startsWith("/dashboard");
+  const inApp =
+    pathname.startsWith("/dashboard") || pathname.startsWith("/compose");
 
   return (
     <div className="sticky top-0 z-50 border-b border-hairline bg-paper/80 backdrop-blur-xl">
@@ -47,7 +49,7 @@ export default function Nav() {
 
         <div className="ml-auto flex items-center gap-3">
           <a
-            href="https://github.com"
+            href="https://github.com/ZainAli104/Sondar-Email-tracker"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-2 rounded-[9px] border border-hairline bg-surface px-3 py-[7px] text-[13.5px] font-semibold text-ink transition-colors hover:border-teal hover:text-teal"
@@ -60,6 +62,7 @@ export default function Nav() {
           >
             {inApp ? "← Landing page" : "Open dashboard →"}
           </Link>
+          <AccountMenu email={userEmail} />
         </div>
       </div>
     </div>

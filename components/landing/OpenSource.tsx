@@ -37,7 +37,7 @@ export default function OpenSource() {
             </p>
             <div className="flex flex-wrap gap-3">
               <a
-                href="https://github.com"
+                href="https://github.com/ZainAli104/Sondar-Email-tracker"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-[9px] rounded-[11px] bg-ink px-[18px] py-3 text-[14.5px] font-semibold text-white transition-colors hover:bg-black"
@@ -45,7 +45,7 @@ export default function OpenSource() {
                 <span className="font-mono">★</span> Star on GitHub
               </a>
               <a
-                href="https://github.com"
+                href="https://github.com/ZainAli104/Sondar-Email-tracker#readme"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-[9px] rounded-[11px] border border-hairline bg-surface px-[18px] py-3 text-[14.5px] font-semibold text-ink transition-colors hover:border-ink"

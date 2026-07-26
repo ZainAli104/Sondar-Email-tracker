@@ -1,18 +1,23 @@
 /*
  * Read layer for the dashboard. Each function returns the SAME shape the page
- * components already consume from lib/data.ts (TrackedEmail, FeedSeed, etc.), so
- * pages only change from sync to async — no shape churn.
+ * components already consume from lib/data.ts (TrackedEmail, FeedSeed, etc.).
  *
- * When Supabase is not configured (no env keys) every function falls back to
- * the mock fixtures in lib/data.ts, so the site runs unchanged before a backend
- * is wired up. Once keys are present these read live rows.
+ * Data source rules — deliberately strict, because a tracking product that
+ * invents activity is worse than one that shows nothing:
  *
- * These run in Server Components against the anon client; RLS scopes rows to
- * the signed-in user. (Auth session wiring lands with the extension milestone;
- * until then the anon client sees whatever RLS + the current session allow.)
+ *   - Signed in  → real rows only. An empty result stays empty; we never pad
+ *                  it out with fixtures. `isLive` is true.
+ *   - Signed out
+ *     or no keys → mock fixtures, so the marketing site and a fresh clone
+ *                  still render something. `isLive` is false, and the UI
+ *                  labels it as sample data.
+ *
+ * Queries run through lib/supabase/server.ts, which attaches the user's
+ * session cookies. That makes `auth.uid()` resolve inside the RLS policies in
+ * supabase/schema.sql, which is what scopes rows to the signed-in user.
  */
 
-import { getSupabase } from "@/lib/supabase";
+import { createClient, getAuthedUser } from "@/lib/supabase/server";
 import {
   emails as mockEmails,
   feedSeeds as mockFeed,
@@ -37,7 +42,16 @@ function toTimeline(rows: any[]): TimelineEvent[] {
   return rows.map((e) => ({
     t: fmtClock(e.created_at),
     type: e.type as EventType,
-    label: e.type === "opened" ? "Opened" : e.type === "clicked" ? "Clicked link" : e.type,
+    label:
+      e.type === "opened"
+        ? "Opened"
+        : e.type === "clicked"
+          ? "Clicked link"
+          : e.type === "delivered"
+            ? "Delivered"
+            : e.type === "sent"
+              ? "Sent"
+              : e.type,
     detail: e.detail ?? "",
     conf: (e.conf as Confidence) ?? null,
   }));
@@ -55,18 +69,52 @@ function toRecipient(r: any): Recipient {
   };
 }
 
-export async function listEmails(): Promise<TrackedEmail[]> {
-  const sb = getSupabase();
-  if (!sb) return mockEmails;
+/**
+ * Resolve a session-bound client, or null when we should serve mock data.
+ * Returning null covers both "no keys configured" and "not signed in".
+ */
+async function liveClient() {
+  const user = await getAuthedUser();
+  if (!user) return null;
+  const sb = await createClient();
+  if (!sb) return null;
+  return { sb, user };
+}
 
-  const { data, error } = await sb
+/** True when the dashboard is showing real, user-owned rows. */
+export async function isLive(): Promise<boolean> {
+  return (await liveClient()) !== null;
+}
+
+export interface InboxSummary {
+  total: number;
+  opened: number;
+  clicked: number;
+  possible: number;
+}
+
+export function summarize(list: TrackedEmail[]): InboxSummary {
+  return {
+    total: list.length,
+    opened: list.filter((e) => e.status === "opened").length,
+    clicked: list.filter((e) => e.status === "clicked").length,
+    possible: list.filter((e) => e.status === "possible").length,
+  };
+}
+
+export async function listEmails(): Promise<TrackedEmail[]> {
+  const live = await liveClient();
+  if (!live) return mockEmails;
+
+  const { data, error } = await live.sb
     .from("emails")
     .select(
       "id,subject,status,conf,opens,clicks,sent_at,recipients(name,address,status,conf,opens,last_open_at),events(type,conf,detail,created_at)",
     )
     .order("sent_at", { ascending: false });
 
-  if (error || !data) return mockEmails;
+  // A real error surfaces as an empty inbox rather than fake rows.
+  if (error || !data) return [];
 
   return data.map((e): TrackedEmail => {
     const recips = (e.recipients ?? []).map(toRecipient);
@@ -85,32 +133,35 @@ export async function listEmails(): Promise<TrackedEmail[]> {
       recipients: recips,
       timeline: toTimeline(
         [...(e.events ?? [])].sort(
-          (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+          (a, b) =>
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
         ),
       ),
     };
   });
 }
 
-export async function getEmailById(id: string): Promise<TrackedEmail | undefined> {
-  const sb = getSupabase();
-  if (!sb) return mockEmails.find((e) => e.id === id);
+export async function getEmailById(
+  id: string,
+): Promise<TrackedEmail | undefined> {
+  const live = await liveClient();
+  if (!live) return mockEmails.find((e) => e.id === id);
   const all = await listEmails();
   return all.find((e) => e.id === id);
 }
 
 export async function listFeed(): Promise<FeedSeed[]> {
-  const sb = getSupabase();
-  if (!sb) return mockFeed;
+  const live = await liveClient();
+  if (!live) return mockFeed;
 
-  const { data, error } = await sb
+  const { data, error } = await live.sb
     .from("events")
     .select("type,conf,detail,created_at,recipients(name),emails(subject)")
     .in("type", ["opened", "clicked"])
     .order("created_at", { ascending: false })
     .limit(20);
 
-  if (error || !data?.length) return mockFeed;
+  if (error || !data) return [];
 
   return data.map((e): FeedSeed => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,17 +180,47 @@ export async function listFeed(): Promise<FeedSeed[]> {
 }
 
 export async function listWebhooks(): Promise<Webhook[]> {
-  const sb = getSupabase();
-  if (!sb) return mockWebhooks;
+  const live = await liveClient();
+  if (!live) return mockWebhooks;
 
-  const { data, error } = await sb.from("webhooks").select("name,url,enabled,kind");
-  if (error || !data?.length) return mockWebhooks;
+  const { data, error } = await live.sb
+    .from("webhooks")
+    .select("name,url,enabled,kind");
+  if (error || !data) return [];
 
-  return data.map((w): Webhook => ({
-    name: w.name,
-    url: w.url,
-    on: w.enabled,
-    kind: w.kind,
-    icon: w.kind === "Slack" ? "💬" : w.kind === "Discord" ? "🎮" : w.kind === "n8n" ? "⚙" : "⇄",
-  }));
+  return data.map(
+    (w): Webhook => ({
+      name: w.name,
+      url: w.url,
+      on: w.enabled,
+      kind: w.kind,
+      icon:
+        w.kind === "Slack"
+          ? "💬"
+          : w.kind === "Discord"
+            ? "🎮"
+            : w.kind === "n8n"
+              ? "⚙"
+              : "⇄",
+    }),
+  );
+}
+
+/** Aggregates for the analytics page, computed from live rows when available. */
+export async function analyticsSummary() {
+  const list = await listEmails();
+  const live = await isLive();
+  const totalOpens = list.reduce((n, e) => n + e.opens, 0);
+  const totalClicks = list.reduce((n, e) => n + e.clicks, 0);
+  const confirmed = list.filter((e) => e.conf === "high").length;
+  return {
+    live,
+    tracked: list.length,
+    opens: totalOpens,
+    clicks: totalClicks,
+    confirmed,
+    openRate: list.length
+      ? Math.round((list.filter((e) => e.status === "opened" || e.status === "clicked").length / list.length) * 100)
+      : 0,
+  };
 }
