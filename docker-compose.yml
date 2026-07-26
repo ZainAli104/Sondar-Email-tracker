@@ -1,0 +1,51 @@
+# Sondar — `docker compose up -d`
+#
+# The app listens on port 3005 (see Dockerfile). On Dokploy, set the domain's
+# container port to 3005; no host port needs publishing.
+#
+# Reads configuration from the `.env` file sitting next to this one (Compose
+# picks it up automatically); point at another file with `--env-file`. On
+# Dokploy, paste the same keys into the app's Environment tab instead.
+#
+# Any key left unset falls back to empty, which puts the app in mock mode
+# rather than failing the build.
+#
+# Note the split: NEXT_PUBLIC_* values go through `build.args` because Next
+# inlines them into the client bundle at build time, while server-only secrets
+# go through `environment` so they stay out of the image. The public ones are
+# repeated under `environment` as well, for the server-rendered half of the app.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+        NEXT_PUBLIC_TRACK_URL: ${NEXT_PUBLIC_TRACK_URL:-}
+    image: sondar:latest
+    restart: unless-stopped
+    # The app listens on 3005 inside the container.
+    #
+    # Dokploy's Traefik reaches the container over the shared Docker network,
+    # so it needs `expose`, not a published host port — point the Dokploy
+    # domain at container port 3005 and leave `ports` commented out. Publishing
+    # would also risk a host-port collision with other apps on the server.
+    #
+    # Uncomment for plain `docker compose up` on a machine you control:
+    # ports:
+    #   - "${PORT:-3005}:3005"
+    expose:
+      - "3005"
+    environment:
+      NODE_ENV: production
+      PORT: 3005
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      NEXT_PUBLIC_TRACK_URL: ${NEXT_PUBLIC_TRACK_URL:-}
+      # Server-only — never prefixed with NEXT_PUBLIC_, never a build arg.
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
