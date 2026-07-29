@@ -142,7 +142,7 @@ export default function AuthForm({ mode, action, next = "/dashboard" }: Props) {
             <button
               type="submit"
               disabled={pending}
-              className="mt-1 rounded-[10px] bg-teal px-4 py-2.5 text-[14px] font-semibold text-white shadow-[0_1px_2px_rgba(13,115,119,.35)] transition-colors hover:bg-teal-deep disabled:opacity-60"
+              className="mt-1 cursor-pointer rounded-[10px] bg-teal px-4 py-2.5 text-[14px] font-semibold text-white shadow-[0_1px_2px_rgba(13,115,119,.35)] transition-colors hover:bg-teal-deep disabled:cursor-not-allowed disabled:opacity-60"
             >
               {pending ? c.pending : c.cta}
             </button>

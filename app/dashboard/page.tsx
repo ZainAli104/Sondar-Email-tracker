@@ -2,6 +2,7 @@ import Link from "next/link";
 import { statusMeta } from "@/lib/data";
 import { isLive, listEmails, summarize } from "@/lib/queries";
 import { Pipeline } from "@/components/ui";
+import { ClientTime } from "@/components/ClientTime";
 import SampleDataNotice from "@/components/dashboard/SampleDataNotice";
 
 export default async function InboxPage() {
@@ -93,7 +94,7 @@ export default async function InboxPage() {
                     </div>
                   </div>
                   <div className="font-mono text-[12px] text-ink-muted max-md:hidden">
-                    {e.sentAt}
+                    <ClientTime iso={e.sentAt} withDate />
                   </div>
                   <div>
                     <span

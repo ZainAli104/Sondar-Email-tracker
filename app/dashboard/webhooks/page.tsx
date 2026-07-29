@@ -91,7 +91,7 @@ export default function WebhooksPage() {
             <button
               type="button"
               onClick={() => testFire(w.name)}
-              className="shrink-0 rounded-[8px] border border-hairline bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-teal transition-colors hover:border-teal hover:bg-[#F7FBFA]"
+              className="shrink-0 cursor-pointer rounded-[8px] border border-hairline bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-teal transition-colors hover:border-teal hover:bg-[#F7FBFA]"
             >
               {fired === w.name ? "✓ Fired" : "Test-fire"}
             </button>

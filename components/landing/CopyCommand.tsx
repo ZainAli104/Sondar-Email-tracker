@@ -29,7 +29,7 @@ export default function CopyCommand({
       <button
         type="button"
         onClick={copy}
-        className="inline-flex items-center gap-3 rounded-[11px] border border-[#262a33] bg-ink-panel-2 px-[18px] py-[13px] transition-colors hover:border-teal"
+        className="inline-flex cursor-pointer items-center gap-3 rounded-[11px] border border-[#262a33] bg-ink-panel-2 px-[18px] py-[13px] transition-colors hover:border-teal"
         aria-label={`Copy command: ${command}`}
       >
         <span className="font-mono text-[13px] text-[#2F9E9E]">$</span>
@@ -43,7 +43,7 @@ export default function CopyCommand({
     <button
       type="button"
       onClick={copy}
-      className="inline-flex max-w-full items-center gap-3 overflow-hidden rounded-[11px] border border-hairline bg-ink px-[14px] py-[11px] transition-colors hover:border-teal"
+      className="inline-flex max-w-full cursor-pointer items-center gap-3 overflow-hidden rounded-[11px] border border-hairline bg-ink px-[14px] py-[11px] transition-colors hover:border-teal"
       aria-label={`Copy command: ${command}`}
     >
       <span className="font-mono text-[13px] font-semibold text-teal">$</span>

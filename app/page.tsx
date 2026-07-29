@@ -1,4 +1,4 @@
-import Nav from "@/components/Nav";
+import NavBar from "@/components/NavBar";
 import Reveal from "@/components/landing/Reveal";
 import Hero from "@/components/landing/Hero";
 import Product from "@/components/landing/Product";
@@ -9,10 +9,13 @@ import OpenSource from "@/components/landing/OpenSource";
 import Comparison from "@/components/landing/Comparison";
 import Footer from "@/components/landing/Footer";
 
+// NavBar reads the session cookie, so this page can't be statically prerendered.
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <div className="min-h-screen">
-      <Nav />
+      <NavBar />
       <Reveal>
         <Hero />
         <Product />

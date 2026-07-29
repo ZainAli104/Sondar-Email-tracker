@@ -32,15 +32,10 @@ import {
   type Webhook,
 } from "@/lib/data";
 
-function fmtClock(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleTimeString("en-GB", { hour12: false });
-}
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function toTimeline(rows: any[]): TimelineEvent[] {
   return rows.map((e) => ({
-    t: fmtClock(e.created_at),
+    t: e.created_at,
     type: e.type as EventType,
     label:
       e.type === "opened"
@@ -65,7 +60,7 @@ function toRecipient(r: any): Recipient {
     status: r.status as EmailStatus,
     conf: r.conf as Confidence,
     opens: r.opens ?? 0,
-    at: r.last_open_at ? fmtClock(r.last_open_at) : "—",
+    at: r.last_open_at ?? null,
   };
 }
 
@@ -126,7 +121,7 @@ export async function listEmails(): Promise<TrackedEmail[]> {
       toEmail: first?.email ?? "",
       extra: Math.max(0, recips.length - 1),
       status: e.status as EmailStatus,
-      sentAt: new Date(e.sent_at).toLocaleString(),
+      sentAt: e.sent_at,
       opens: e.opens ?? 0,
       clicks: e.clicks ?? 0,
       conf: e.conf as Confidence,
@@ -173,7 +168,7 @@ export async function listFeed(): Promise<FeedSeed[]> {
       act: clicked ? "clicked a link in" : possible ? "possibly opened" : "opened",
       subj: ev.emails?.subject ?? "",
       type: clicked ? "clicked" : possible ? "possible" : "opened",
-      ago: fmtClock(ev.created_at),
+      ago: ev.created_at,
       conf: (ev.conf as Confidence) ?? "high",
     };
   });

@@ -84,7 +84,7 @@ export default function ComposeForm() {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-[10px] bg-teal px-4 py-2.5 text-[14px] font-semibold text-white shadow-[0_1px_2px_rgba(13,115,119,.35)] transition-colors hover:bg-teal-deep disabled:opacity-60"
+            className="cursor-pointer rounded-[10px] bg-teal px-4 py-2.5 text-[14px] font-semibold text-white shadow-[0_1px_2px_rgba(13,115,119,.35)] transition-colors hover:bg-teal-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending ? "Generating…" : "Generate tracked email →"}
           </button>
@@ -213,14 +213,14 @@ function TrackedOutput({
         <button
           type="button"
           onClick={copy}
-          className="rounded-[9px] bg-ink px-3.5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
+          className="cursor-pointer rounded-[9px] bg-ink px-3.5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
         >
           {copied ? "✓ Copied — paste into Gmail" : "Copy for Gmail"}
         </button>
         <button
           type="button"
           onClick={() => setShowSource((v) => !v)}
-          className="rounded-[9px] border border-hairline px-3.5 py-2 text-[13px] font-semibold text-ink-muted transition-colors hover:border-teal hover:text-teal"
+          className="cursor-pointer rounded-[9px] border border-hairline px-3.5 py-2 text-[13px] font-semibold text-ink-muted transition-colors hover:border-teal hover:text-teal"
         >
           {showSource ? "Hide source" : "View HTML source"}
         </button>

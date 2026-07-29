@@ -5,6 +5,11 @@
  * hydration drift). To wire a real backend, replace the fixture reads below
  * with Supabase queries (see lib/supabase.ts) while keeping these exported
  * shapes so page components don't need to change.
+ *
+ * Clock-time fields (`sentAt`, `TimelineEvent.t`, `Recipient.at`) are ISO
+ * strings — render them with <ClientTime> (components/ClientTime.tsx) so
+ * they display in the visitor's own timezone and 12-hour clock, not the
+ * server's.
  */
 
 /* ————— Shared vocabulary ————— */
@@ -94,6 +99,7 @@ export function eventIcon(t: EventType): string {
 /* ————— Tracked emails ————— */
 
 export interface TimelineEvent {
+  /** ISO timestamp — render via <ClientTime> for the visitor's local clock. */
   t: string;
   type: EventType;
   label: string;
@@ -107,7 +113,8 @@ export interface Recipient {
   status: EmailStatus;
   conf: Confidence;
   opens: number;
-  at: string;
+  /** ISO timestamp of last open, or null if none yet. */
+  at: string | null;
 }
 
 export interface TrackedEmail {
@@ -118,6 +125,7 @@ export interface TrackedEmail {
   /** additional recipients beyond `to`, for the "+N" label */
   extra: number;
   status: EmailStatus;
+  /** ISO timestamp — render via <ClientTime> for the visitor's local clock. */
   sentAt: string;
   opens: number;
   clicks: number;
@@ -134,19 +142,19 @@ export const emails: TrackedEmail[] = [
     toEmail: "dana@meridian.co",
     extra: 0,
     status: "clicked",
-    sentAt: "Today 14:28",
+    sentAt: "2026-07-29T14:28:11Z",
     opens: 4,
     clicks: 1,
     conf: "high",
     recipients: [
-      { name: "Dana Whitfield", email: "dana@meridian.co", status: "clicked", conf: "high", opens: 4, at: "14:35:02" },
+      { name: "Dana Whitfield", email: "dana@meridian.co", status: "clicked", conf: "high", opens: 4, at: "2026-07-29T14:35:02Z" },
     ],
     timeline: [
-      { t: "14:28:11", type: "sent", label: "Sent from Gmail", detail: "proposal-v3.pdf attached", conf: null },
-      { t: "14:28:13", type: "delivered", label: "Delivered", detail: "Accepted by mx.google.com", conf: null },
-      { t: "14:32:07", type: "opened", label: "Opened", detail: "Gmail on macOS · Chrome", conf: "high" },
-      { t: "14:33:40", type: "opened", label: "Reopened", detail: "2nd view, same client", conf: "high" },
-      { t: "14:35:02", type: "clicked", label: "Clicked link", detail: "meridian.co/deck → 302", conf: "high" },
+      { t: "2026-07-29T14:28:11Z", type: "sent", label: "Sent from Gmail", detail: "proposal-v3.pdf attached", conf: null },
+      { t: "2026-07-29T14:28:13Z", type: "delivered", label: "Delivered", detail: "Accepted by mx.google.com", conf: null },
+      { t: "2026-07-29T14:32:07Z", type: "opened", label: "Opened", detail: "Gmail on macOS · Chrome", conf: "high" },
+      { t: "2026-07-29T14:33:40Z", type: "opened", label: "Reopened", detail: "2nd view, same client", conf: "high" },
+      { t: "2026-07-29T14:35:02Z", type: "clicked", label: "Clicked link", detail: "meridian.co/deck → 302", conf: "high" },
     ],
   },
   {
@@ -156,17 +164,17 @@ export const emails: TrackedEmail[] = [
     toEmail: "priya@northloop.io",
     extra: 0,
     status: "opened",
-    sentAt: "Today 11:02",
+    sentAt: "2026-07-29T11:02:00Z",
     opens: 2,
     clicks: 0,
     conf: "possible",
     recipients: [
-      { name: "Priya Nair", email: "priya@northloop.io", status: "opened", conf: "possible", opens: 2, at: "11:04:20" },
+      { name: "Priya Nair", email: "priya@northloop.io", status: "opened", conf: "possible", opens: 2, at: "2026-07-29T11:04:20Z" },
     ],
     timeline: [
-      { t: "11:02:00", type: "sent", label: "Sent from Gmail", detail: "invoice-2041.pdf attached", conf: null },
-      { t: "11:02:02", type: "delivered", label: "Delivered", detail: "Accepted by mx.northloop.io", conf: null },
-      { t: "11:04:20", type: "opened", label: "Possibly opened", detail: "Apple Mail Privacy proxy · prefetch", conf: "possible" },
+      { t: "2026-07-29T11:02:00Z", type: "sent", label: "Sent from Gmail", detail: "invoice-2041.pdf attached", conf: null },
+      { t: "2026-07-29T11:02:02Z", type: "delivered", label: "Delivered", detail: "Accepted by mx.northloop.io", conf: null },
+      { t: "2026-07-29T11:04:20Z", type: "opened", label: "Possibly opened", detail: "Apple Mail Privacy proxy · prefetch", conf: "possible" },
     ],
   },
   {
@@ -176,21 +184,21 @@ export const emails: TrackedEmail[] = [
     toEmail: "marcus@figstudio.com",
     extra: 2,
     status: "opened",
-    sentAt: "Today 09:47",
+    sentAt: "2026-07-29T09:47:30Z",
     opens: 6,
     clicks: 2,
     conf: "high",
     recipients: [
-      { name: "Marcus Lee", email: "marcus@figstudio.com", status: "clicked", conf: "high", opens: 3, at: "09:51:10" },
-      { name: "Sofia Reyes", email: "sofia@figstudio.com", status: "opened", conf: "high", opens: 2, at: "10:12:44" },
-      { name: "Tom Alvarez", email: "tom@figstudio.com", status: "possible", conf: "possible", opens: 1, at: "10:40:00" },
+      { name: "Marcus Lee", email: "marcus@figstudio.com", status: "clicked", conf: "high", opens: 3, at: "2026-07-29T09:51:10Z" },
+      { name: "Sofia Reyes", email: "sofia@figstudio.com", status: "opened", conf: "high", opens: 2, at: "2026-07-29T10:12:44Z" },
+      { name: "Tom Alvarez", email: "tom@figstudio.com", status: "possible", conf: "possible", opens: 1, at: "2026-07-29T10:40:00Z" },
     ],
     timeline: [
-      { t: "09:47:30", type: "sent", label: "Sent to 3 recipients", detail: "figstudio.com group", conf: null },
-      { t: "09:47:33", type: "delivered", label: "Delivered", detail: "All 3 accepted", conf: null },
-      { t: "09:51:10", type: "opened", label: "Marcus opened", detail: "Gmail on iOS", conf: "high" },
-      { t: "09:52:02", type: "clicked", label: "Marcus clicked", detail: "figstudio.com/v2 → 200", conf: "high" },
-      { t: "10:12:44", type: "opened", label: "Sofia opened", detail: "Gmail web · Chrome", conf: "high" },
+      { t: "2026-07-29T09:47:30Z", type: "sent", label: "Sent to 3 recipients", detail: "figstudio.com group", conf: null },
+      { t: "2026-07-29T09:47:33Z", type: "delivered", label: "Delivered", detail: "All 3 accepted", conf: null },
+      { t: "2026-07-29T09:51:10Z", type: "opened", label: "Marcus opened", detail: "Gmail on iOS", conf: "high" },
+      { t: "2026-07-29T09:52:02Z", type: "clicked", label: "Marcus clicked", detail: "figstudio.com/v2 → 200", conf: "high" },
+      { t: "2026-07-29T10:12:44Z", type: "opened", label: "Sofia opened", detail: "Gmail web · Chrome", conf: "high" },
     ],
   },
   {
@@ -200,16 +208,16 @@ export const emails: TrackedEmail[] = [
     toEmail: "h.voss@brandt-legal.de",
     extra: 0,
     status: "delivered",
-    sentAt: "Today 08:15",
+    sentAt: "2026-07-29T08:15:00Z",
     opens: 0,
     clicks: 0,
     conf: "none",
     recipients: [
-      { name: "Helena Voss", email: "h.voss@brandt-legal.de", status: "delivered", conf: "none", opens: 0, at: "—" },
+      { name: "Helena Voss", email: "h.voss@brandt-legal.de", status: "delivered", conf: "none", opens: 0, at: null },
     ],
     timeline: [
-      { t: "08:15:00", type: "sent", label: "Sent from Gmail", detail: "redlines-final.docx attached", conf: null },
-      { t: "08:15:04", type: "delivered", label: "Delivered", detail: "Accepted by mx.brandt-legal.de", conf: null },
+      { t: "2026-07-29T08:15:00Z", type: "sent", label: "Sent from Gmail", detail: "redlines-final.docx attached", conf: null },
+      { t: "2026-07-29T08:15:04Z", type: "delivered", label: "Delivered", detail: "Accepted by mx.brandt-legal.de", conf: null },
     ],
   },
   {
@@ -219,18 +227,18 @@ export const emails: TrackedEmail[] = [
     toEmail: "jules@acme.io",
     extra: 0,
     status: "clicked",
-    sentAt: "Yest 16:40",
+    sentAt: "2026-07-28T16:40:00Z",
     opens: 3,
     clicks: 1,
     conf: "high",
     recipients: [
-      { name: "Jules Okonkwo", email: "jules@acme.io", status: "clicked", conf: "high", opens: 3, at: "16:58:11" },
+      { name: "Jules Okonkwo", email: "jules@acme.io", status: "clicked", conf: "high", opens: 3, at: "2026-07-28T16:58:11Z" },
     ],
     timeline: [
-      { t: "16:40:00", type: "sent", label: "Sent from Gmail", detail: "calendar link included", conf: null },
-      { t: "16:40:03", type: "delivered", label: "Delivered", detail: "Accepted by mx.acme.io", conf: null },
-      { t: "16:51:22", type: "opened", label: "Opened", detail: "Gmail on Android", conf: "high" },
-      { t: "16:58:11", type: "clicked", label: "Clicked", detail: "cal.sondar.dev/book → 200", conf: "high" },
+      { t: "2026-07-28T16:40:00Z", type: "sent", label: "Sent from Gmail", detail: "calendar link included", conf: null },
+      { t: "2026-07-28T16:40:03Z", type: "delivered", label: "Delivered", detail: "Accepted by mx.acme.io", conf: null },
+      { t: "2026-07-28T16:51:22Z", type: "opened", label: "Opened", detail: "Gmail on Android", conf: "high" },
+      { t: "2026-07-28T16:58:11Z", type: "clicked", label: "Clicked", detail: "cal.sondar.dev/book → 200", conf: "high" },
     ],
   },
   {
@@ -240,19 +248,19 @@ export const emails: TrackedEmail[] = [
     toEmail: "board@northloop.io",
     extra: 4,
     status: "opened",
-    sentAt: "Yest 10:00",
+    sentAt: "2026-07-28T10:00:00Z",
     opens: 9,
     clicks: 3,
     conf: "high",
     recipients: [
-      { name: "Priya Nair", email: "priya@northloop.io", status: "clicked", conf: "high", opens: 2, at: "10:04:00" },
-      { name: "Alex Kim", email: "alex@northloop.io", status: "opened", conf: "high", opens: 3, at: "10:15:00" },
-      { name: "R. Osei", email: "osei@northloop.io", status: "possible", conf: "possible", opens: 1, at: "11:00:00" },
+      { name: "Priya Nair", email: "priya@northloop.io", status: "clicked", conf: "high", opens: 2, at: "2026-07-28T10:04:00Z" },
+      { name: "Alex Kim", email: "alex@northloop.io", status: "opened", conf: "high", opens: 3, at: "2026-07-28T10:15:00Z" },
+      { name: "R. Osei", email: "osei@northloop.io", status: "possible", conf: "possible", opens: 1, at: "2026-07-28T11:00:00Z" },
     ],
     timeline: [
-      { t: "10:00:00", type: "sent", label: "Sent to 5 recipients", detail: "board@northloop.io", conf: null },
-      { t: "10:04:00", type: "clicked", label: "Priya clicked dashboard", detail: "app.northloop.io → 200", conf: "high" },
-      { t: "10:15:00", type: "opened", label: "Alex opened", detail: "Gmail web", conf: "high" },
+      { t: "2026-07-28T10:00:00Z", type: "sent", label: "Sent to 5 recipients", detail: "board@northloop.io", conf: null },
+      { t: "2026-07-28T10:04:00Z", type: "clicked", label: "Priya clicked dashboard", detail: "app.northloop.io → 200", conf: "high" },
+      { t: "2026-07-28T10:15:00Z", type: "opened", label: "Alex opened", detail: "Gmail web", conf: "high" },
     ],
   },
   {
@@ -262,15 +270,15 @@ export const emails: TrackedEmail[] = [
     toEmail: "wei@vertexlabs.com",
     extra: 0,
     status: "sent",
-    sentAt: "Yest 09:12",
+    sentAt: "2026-07-28T09:12:00Z",
     opens: 0,
     clicks: 0,
     conf: "none",
     recipients: [
-      { name: "Wei Chen", email: "wei@vertexlabs.com", status: "sent", conf: "none", opens: 0, at: "—" },
+      { name: "Wei Chen", email: "wei@vertexlabs.com", status: "sent", conf: "none", opens: 0, at: null },
     ],
     timeline: [
-      { t: "09:12:00", type: "sent", label: "Sent from Gmail", detail: "plain follow-up", conf: null },
+      { t: "2026-07-28T09:12:00Z", type: "sent", label: "Sent from Gmail", detail: "plain follow-up", conf: null },
     ],
   },
   {
@@ -280,17 +288,17 @@ export const emails: TrackedEmail[] = [
     toEmail: "nina@studio-nine.co",
     extra: 0,
     status: "opened",
-    sentAt: "Mon 15:30",
+    sentAt: "2026-07-27T15:30:00Z",
     opens: 1,
     clicks: 0,
     conf: "possible",
     recipients: [
-      { name: "Nina Torres", email: "nina@studio-nine.co", status: "possible", conf: "possible", opens: 1, at: "15:44:00" },
+      { name: "Nina Torres", email: "nina@studio-nine.co", status: "possible", conf: "possible", opens: 1, at: "2026-07-27T15:44:00Z" },
     ],
     timeline: [
-      { t: "15:30:00", type: "sent", label: "Sent from Gmail", detail: "welcome sequence #1", conf: null },
-      { t: "15:30:02", type: "delivered", label: "Delivered", detail: "Accepted", conf: null },
-      { t: "15:44:00", type: "opened", label: "Possibly opened", detail: "Gmail image proxy · unconfirmed", conf: "possible" },
+      { t: "2026-07-27T15:30:00Z", type: "sent", label: "Sent from Gmail", detail: "welcome sequence #1", conf: null },
+      { t: "2026-07-27T15:30:02Z", type: "delivered", label: "Delivered", detail: "Accepted", conf: null },
+      { t: "2026-07-27T15:44:00Z", type: "opened", label: "Possibly opened", detail: "Gmail image proxy · unconfirmed", conf: "possible" },
     ],
   },
 ];
@@ -338,6 +346,10 @@ export interface FeedSeed {
   act: string;
   subj: string;
   type: EventType | "possible";
+  /**
+   * Mock fixtures use canned relative text ("12s ago"); lib/queries.ts's
+   * live path passes an ISO timestamp instead — format it client-side.
+   */
   ago: string;
   conf: Confidence;
 }

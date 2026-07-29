@@ -17,7 +17,7 @@ export default function AccountMenu({ email }: { email: string | null }) {
     return (
       <Link
         href="/login"
-        className="rounded-[9px] border border-hairline bg-surface px-3 py-[7px] text-[13.5px] font-semibold text-ink transition-colors hover:border-teal hover:text-teal"
+        className="cursor-pointer rounded-[9px] border border-hairline bg-surface px-3 py-[7px] text-[13.5px] font-semibold text-ink transition-colors hover:border-teal hover:text-teal"
       >
         Sign in
       </Link>
@@ -33,7 +33,7 @@ export default function AccountMenu({ email }: { email: string | null }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="grid size-[30px] place-items-center rounded-full bg-teal text-[12.5px] font-bold text-white transition-opacity hover:opacity-90"
+        className="grid size-[30px] cursor-pointer place-items-center rounded-full bg-teal text-[12.5px] font-bold text-white transition-opacity hover:opacity-90"
         title={email}
       >
         {initial}
@@ -64,7 +64,7 @@ export default function AccountMenu({ email }: { email: string | null }) {
             <form action={signOut}>
               <button
                 type="submit"
-                className="mt-1 w-full rounded-[8px] px-2.5 py-2 text-left text-[13.5px] font-medium text-ink-muted transition-colors hover:bg-paper hover:text-ink"
+                className="mt-1 w-full cursor-pointer rounded-[8px] px-2.5 py-2 text-left text-[13.5px] font-medium text-ink-muted transition-colors hover:bg-paper hover:text-ink"
               >
                 Sign out
               </button>

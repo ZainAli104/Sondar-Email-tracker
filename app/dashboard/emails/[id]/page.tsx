@@ -8,6 +8,7 @@ import {
 } from "@/lib/data";
 import { getEmailById } from "@/lib/queries";
 import { EventGlyph } from "@/components/ui";
+import { ClientTime } from "@/components/ClientTime";
 
 const CONFIDENCE_EXPLAIN: Record<string, string> = {
   high: "Both a tracking pixel and a confirmed link click were recorded from the same client. Sondar never counts a prefetch or proxy load as a confirmed open.",
@@ -43,7 +44,9 @@ export default async function EmailDetail({
             {email.subject}
           </h2>
           <div className="mb-6 flex flex-wrap gap-4 font-mono text-[12.5px] text-ink-muted">
-            <span>Sent {email.sentAt}</span>
+            <span>
+              Sent <ClientTime iso={email.sentAt} withDate />
+            </span>
             <span>·</span>
             <span>◉ {email.opens} opens</span>
             <span>·</span>
@@ -75,7 +78,7 @@ export default async function EmailDetail({
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-mono text-[12.5px] font-semibold text-teal">
-                        {ev.t}
+                        <ClientTime iso={ev.t} />
                       </span>
                       <span className="text-[14.5px] font-semibold text-ink">
                         {ev.label}
@@ -154,7 +157,7 @@ export default async function EmailDetail({
                         {sm.label}
                       </span>
                       <div className="mt-[3px] font-mono text-[10.5px] text-ink-faint">
-                        {r.at}
+                        {r.at ? <ClientTime iso={r.at} /> : "—"}
                       </div>
                     </div>
                   </div>
