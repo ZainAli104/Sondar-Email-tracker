@@ -10,6 +10,7 @@
 import { NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase";
 import { recordClick } from "@/lib/tracking/record";
+import { isSafeTarget } from "@/lib/tracking/inject";
 import { clientIp } from "@/lib/tracking/tokens";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,10 @@ export async function GET(
     }
   }
 
-  const dest = target ?? new URL("/", req.url).toString();
+  // Re-validate at redirect time, not just at write time: rows persisted before
+  // the scheme check existed would otherwise still be honoured here. An unsafe
+  // or unparseable target falls back to the site root.
+  const dest =
+    target && isSafeTarget(target) ? target : new URL("/", req.url).toString();
   return NextResponse.redirect(dest, 302);
 }

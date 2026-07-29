@@ -20,6 +20,23 @@ export interface InjectResult {
 
 const HREF_RE = /href\s*=\s*["'](https?:\/\/[^"']+)["']/gi;
 
+/**
+ * Only http/https targets may be persisted as a `links` row. Every such row
+ * becomes a /c/<token> redirect, so an unvalidated target turns this host into
+ * an open redirect that lends its reputation to a phishing page. The regex
+ * above already anchors on `https?://`, but parsing is what actually rejects
+ * malformed and embedded-credential URLs, and it keeps the guarantee local to
+ * the code that writes the row rather than relying on the caller's regex.
+ */
+export function isSafeTarget(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function injectTracking(
   html: string,
   baseUrl: string,
@@ -29,7 +46,10 @@ export function injectTracking(
   const links: InjectResult["links"] = [];
   const base = baseUrl.replace(/\/$/, "");
 
-  const rewritten = html.replace(HREF_RE, (_match, url: string) => {
+  const rewritten = html.replace(HREF_RE, (match, url: string) => {
+    // Not a target we're willing to redirect to — leave the original href
+    // alone and mint no token, so no /c/ entry point is ever created for it.
+    if (!isSafeTarget(url)) return match;
     const clickToken = mintClickToken();
     links.push({ clickToken, targetUrl: url });
     return `href="${base}/c/${clickToken}"`;

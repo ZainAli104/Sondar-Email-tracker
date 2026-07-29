@@ -11,22 +11,29 @@
  *      Gmail and send manually, then watch opens/clicks land in the dashboard.
  *
  * It does NOT send email itself — real SMTP/Gmail sending arrives with the
- * extension milestone. Auth is likewise deferred: pass an explicit `userId`
- * (any existing auth.users id) for now.
+ * extension milestone.
+ *
+ * Auth: the owning user comes from the verified session cookie, NEVER from the
+ * request body. An earlier revision accepted a client-supplied `userId` and
+ * wrote with the RLS-bypassing secret key, which let an unauthenticated caller
+ * plant emails, links, and webhook-triggering events under any account. Writes
+ * now go through the session-bound client so the RLS policies in
+ * supabase/schema.sql enforce ownership as a second layer. Mirrors
+ * app/compose/actions.ts.
  *
  *   curl -X POST localhost:3000/api/send -H 'content-type: application/json' \
- *     -d '{"userId":"<uuid>","subject":"Hi","html":"<p><a href=\"https://example.com\">link</a></p>","recipients":[{"name":"Dana","address":"dana@x.co"}]}'
+ *     -b '<session cookies>' \
+ *     -d '{"subject":"Hi","html":"<p><a href=\"https://example.com\">link</a></p>","recipients":[{"name":"Dana","address":"dana@x.co"}]}'
  */
 
 import { NextResponse } from "next/server";
-import { getServiceClient } from "@/lib/supabase";
+import { createClient, getAuthedUser } from "@/lib/supabase/server";
 import { injectTracking } from "@/lib/tracking/inject";
 import { clickToken, pixelToken } from "@/lib/tracking/tokens";
 
 export const dynamic = "force-dynamic";
 
 interface SendBody {
-  userId: string;
   subject: string;
   html: string;
   recipients: { name: string; address: string }[];
@@ -37,10 +44,15 @@ function baseUrl(req: Request): string {
 }
 
 export async function POST(req: Request) {
-  const svc = getServiceClient();
+  const user = await getAuthedUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const svc = await createClient();
   if (!svc) {
     return NextResponse.json(
-      { error: "Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY." },
+      { error: "Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and the publishable key." },
       { status: 503 },
     );
   }
@@ -52,17 +64,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { userId, subject, html, recipients } = body;
-  if (!userId || !subject || !html || !recipients?.length) {
+  const { subject, html, recipients } = body;
+  if (!subject || !html || !recipients?.length) {
     return NextResponse.json(
-      { error: "userId, subject, html, and at least one recipient are required." },
+      { error: "subject, html, and at least one recipient are required." },
+      { status: 400 },
+    );
+  }
+
+  // Same address check compose/actions.ts applies, so both entry points agree
+  // on what lands in `recipients.address`.
+  const bad = recipients.find(
+    (r) => !r?.address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.address),
+  );
+  if (bad) {
+    return NextResponse.json(
+      { error: `"${bad.address ?? ""}" doesn't look like an email address.` },
       { status: 400 },
     );
   }
 
   const { data: email, error: emailErr } = await svc
     .from("emails")
-    .insert({ user_id: userId, subject, status: "sent", conf: "none" })
+    .insert({ user_id: user.id, subject, status: "sent", conf: "none" })
     .select("id")
     .single();
 

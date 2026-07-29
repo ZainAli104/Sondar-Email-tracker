@@ -54,6 +54,11 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
+  // Route handlers authenticate themselves and must answer with a status code,
+  // not an HTML redirect — an API client can't follow a 302 to /login. They
+  // still get the refreshed session cookies from `response`.
+  if (pathname.startsWith("/api/")) return response;
+
   if (!signedIn && PROTECTED.some((p) => pathname.startsWith(p))) {
     const to = request.nextUrl.clone();
     to.pathname = "/login";
@@ -76,8 +81,14 @@ export const config = {
   /*
    * Skip static assets, and skip the tracking endpoints (/o, /c) — those are
    * hit by mail clients with no session and must never redirect.
+   *
+   * `api/` is deliberately NOT excluded wholesale: doing so meant every route
+   * handler under /api ran without the session refresh above, so any handler
+   * relying on session cookies saw none. Route handlers still enforce their own
+   * auth (they return 401 rather than a redirect, which is correct for an API),
+   * but they now run with a refreshed session available.
    */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|o/|c/|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|o/|c/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
