@@ -11,8 +11,11 @@
  *     of false positives. We grade it "possible", never "high".
  *   - Gmail image proxy (GoogleImageProxy): Gmail caches images via
  *     googleusercontent.com. A load can be a genuine render OR a one-time
- *     prefetch on delivery. We downgrade loads that arrive within seconds of
- *     delivery to "possible".
+ *     prefetch on delivery. Gmail prefetches ONCE and then serves the cached
+ *     copy, so a proxy load that arrives long after delivery is a real render —
+ *     Gmail does not re-fetch an already-cached pixel on its own. We therefore
+ *     grade a well-separated proxy load "high" and reserve "possible" for loads
+ *     that land inside the delivery-prefetch window.
  *   - Self-opens: the sender viewing their own sent mail. Filtered out entirely
  *     when the request IP matches the known sender IP.
  *
@@ -33,6 +36,12 @@ export interface GradeInput {
   msSinceDelivery: number | null;
   /** Known sender IP, to filter self-opens; null if unknown. */
   senderIp?: string | null;
+  /**
+   * ms since the previous recorded open for this recipient; null if this is the
+   * first. A proxy load well separated from the last one is a fresh render
+   * rather than a repeat of the same cache fill.
+   */
+  msSinceLastOpen?: number | null;
 }
 
 export interface GradeResult {
@@ -45,6 +54,12 @@ export interface GradeResult {
 
 /** Loads arriving this quickly after delivery are treated as prefetch, not a read. */
 const PREFETCH_WINDOW_MS = 10_000;
+
+/**
+ * A proxy load landing within this long of the previous open is treated as part
+ * of the same render (retry / second pane), not an independently confirmed read.
+ */
+const REOPEN_WINDOW_MS = 60_000;
 
 const RE_APPLE_MPP = /\bMacintosh\b.*\bMail\b|\bMailPreview\b/i;
 const RE_GOOGLE_PROXY = /GoogleImageProxy/i;
@@ -81,9 +96,20 @@ export function gradeOpen(input: GradeInput): GradeResult {
         ignore: false,
       };
     }
-    // Cached-image load well after delivery is a likelier real open, but the
-    // proxy still hides the true client — stay honest, cap at "possible".
-    return { conf: "possible", detail: `${proxy} · cached load`, ignore: false };
+    // Past the prefetch window. The proxy hides the client, but it does not
+    // re-fetch a pixel it has already cached — a load this far from delivery
+    // means the message was actually rendered. Only a load that closely trails
+    // the previous one stays "possible", since a single render can emit a small
+    // burst of requests (retries, multiple panes) that we must not count as
+    // separate confirmed reads.
+    if (
+      input.msSinceLastOpen !== null &&
+      input.msSinceLastOpen !== undefined &&
+      input.msSinceLastOpen < REOPEN_WINDOW_MS
+    ) {
+      return { conf: "possible", detail: `${proxy} · cached load`, ignore: false };
+    }
+    return { conf: "high", detail: `${proxy} · rendered`, ignore: false };
   }
 
   // A direct load from a real client, comfortably after delivery, is our

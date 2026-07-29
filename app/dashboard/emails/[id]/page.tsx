@@ -11,9 +11,9 @@ import { EventGlyph } from "@/components/ui";
 import { ClientTime } from "@/components/ClientTime";
 
 const CONFIDENCE_EXPLAIN: Record<string, string> = {
-  high: "Both a tracking pixel and a confirmed link click were recorded from the same client. Sondar never counts a prefetch or proxy load as a confirmed open.",
+  high: "A render was recorded well clear of the delivery prefetch — either a direct load from a real client, or a mail proxy fetching a pixel it had already cached. Sondar never counts an on-delivery prefetch as a confirmed open.",
   possible:
-    "The only signal so far came through a privacy proxy that may prefetch images. Sondar flags it as possible rather than counting it as a confirmed human open.",
+    "The signal arrived inside the delivery window, or too close to the previous one to separate from it, so it may be a proxy prefetch rather than a person. Sondar flags it as possible instead of claiming a confirmed human open.",
   none: "Delivered, but no opens or clicks have come back yet. An honest blank beats a fabricated open.",
 };
 
@@ -78,7 +78,7 @@ export default async function EmailDetail({
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-mono text-[12.5px] font-semibold text-teal">
-                        <ClientTime iso={ev.t} />
+                        <ClientTime iso={ev.t} withDate />
                       </span>
                       <span className="text-[14.5px] font-semibold text-ink">
                         {ev.label}
@@ -157,7 +157,7 @@ export default async function EmailDetail({
                         {sm.label}
                       </span>
                       <div className="mt-[3px] font-mono text-[10.5px] text-ink-faint">
-                        {r.at ? <ClientTime iso={r.at} /> : "—"}
+                        {r.at ? <ClientTime iso={r.at} withDate /> : "—"}
                       </div>
                     </div>
                   </div>

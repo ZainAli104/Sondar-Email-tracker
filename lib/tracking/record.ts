@@ -29,7 +29,9 @@ export async function recordOpen(
 ): Promise<boolean> {
   const { data: rcpt } = await svc
     .from("recipients")
-    .select("id,email_id,opens,status,name,address,emails(user_id,subject,sent_at)")
+    .select(
+      "id,email_id,opens,status,conf,first_open_at,last_open_at,name,address,emails(user_id,subject,sent_at)",
+    )
     .eq("pixel_token", pixelToken)
     .maybeSingle();
 
@@ -40,10 +42,17 @@ export async function recordOpen(
   const sentAt = email?.sent_at ? new Date(email.sent_at).getTime() : null;
   const msSinceDelivery = sentAt !== null ? Date.now() - sentAt : null;
 
+  // Distance from the previous open separates a genuine re-read from the burst
+  // of requests a single render can emit.
+  const lastOpenAt = rcpt.last_open_at
+    ? new Date(rcpt.last_open_at as string).getTime()
+    : null;
+
   const grade = gradeOpen({
     userAgent: meta.userAgent,
     ip: meta.ip,
     msSinceDelivery,
+    msSinceLastOpen: lastOpenAt !== null ? Date.now() - lastOpenAt : null,
   });
 
   if (grade.ignore) return false;
@@ -71,16 +80,22 @@ export async function recordOpen(
           ? "opened"
           : "possible";
 
-  await svc
+  const { error: rcptErr } = await svc
     .from("recipients")
     .update({
       opens: (rcpt.opens ?? 0) + 1,
       status: nextStatus,
-      conf: bestConf(rcpt.status, grade.conf),
+      conf: bestConf(rcpt.conf, grade.conf),
       last_open_at: now,
-      ...(rcpt.opens ? {} : { first_open_at: now }),
+      ...(rcpt.first_open_at ? {} : { first_open_at: now }),
     })
     .eq("id", rcpt.id);
+
+  if (rcptErr) {
+    // A failed roll-up silently desyncs the counters from the events table,
+    // which is what makes a page show "0 opens" next to a full timeline.
+    console.error("[recordOpen] recipient roll-up failed:", rcptErr.message);
+  }
 
   await rollUpEmail(svc, rcpt.email_id);
 
@@ -174,13 +189,24 @@ async function rollUpEmail(svc: SupabaseClient, emailId: string): Promise<void> 
       ? "possible"
       : "none";
 
-  await svc.from("emails").update({ status, conf, opens: totalOpens }).eq("id", emailId);
+  const { error } = await svc
+    .from("emails")
+    .update({ status, conf, opens: totalOpens })
+    .eq("id", emailId);
+
+  if (error) console.error("[rollUpEmail] failed:", error.message);
 }
 
-/** Keep the stronger of two confidences. */
+/**
+ * Keep the stronger of two confidences. Only ever returns a valid `confidence`
+ * enum value — an unknown/foreign input (e.g. an email_status leaking in) is
+ * treated as "none" rather than being passed through to the database, where it
+ * would fail the not-null enum constraint and abort the whole roll-up UPDATE.
+ */
 function bestConf(prev: unknown, next: Confidence): Confidence {
   const rank: Record<Confidence, number> = { none: 0, possible: 1, high: 2 };
-  const p = (prev as Confidence) ?? "none";
+  const p: Confidence =
+    typeof prev === "string" && prev in rank ? (prev as Confidence) : "none";
   return rank[next] >= rank[p] ? next : p;
 }
 
