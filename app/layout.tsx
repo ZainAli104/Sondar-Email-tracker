@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import TopLoader from "@/components/TopLoader";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -32,7 +33,10 @@ export default function RootLayout({
       lang="en"
       className={`${hanken.variable} ${jetbrains.variable} antialiased`}
     >
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        <TopLoader />
+        {children}
+      </body>
     </html>
   );
 }

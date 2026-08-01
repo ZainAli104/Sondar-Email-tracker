@@ -61,6 +61,16 @@ const PREFETCH_WINDOW_MS = 10_000;
  */
 const REOPEN_WINDOW_MS = 60_000;
 
+/**
+ * Sondar's flow is generate → paste into Gmail → send, so the pixel goes live
+ * minutes before the mail is actually delivered. Gmail's proxy fetches the
+ * image once during that gap (compose display / delivery cache fill) from
+ * Google IPs, which the sender-IP self-open filter cannot catch. A recipient
+ * read is indistinguishable from that fill, so the FIRST proxy load inside
+ * this window after generation stays "possible".
+ */
+const SEND_WINDOW_MS = 10 * 60_000;
+
 const RE_APPLE_MPP = /\bMacintosh\b.*\bMail\b|\bMailPreview\b/i;
 const RE_GOOGLE_PROXY = /GoogleImageProxy/i;
 const RE_YAHOO_PROXY = /YahooMailProxy/i;
@@ -96,19 +106,31 @@ export function gradeOpen(input: GradeInput): GradeResult {
         ignore: false,
       };
     }
-    // Past the prefetch window. The proxy hides the client, but it does not
-    // re-fetch a pixel it has already cached — a load this far from delivery
-    // means the message was actually rendered. Only a load that closely trails
-    // the previous one stays "possible", since a single render can emit a small
-    // burst of requests (retries, multiple panes) that we must not count as
-    // separate confirmed reads.
+    // First proxy load soon after generation: in the paste-into-Gmail flow
+    // this is usually Gmail caching the image for compose/delivery, not a
+    // recipient reading. Honest grade: possible.
+    const isFirstOpen =
+      input.msSinceLastOpen === null || input.msSinceLastOpen === undefined;
     if (
-      input.msSinceLastOpen !== null &&
-      input.msSinceLastOpen !== undefined &&
-      input.msSinceLastOpen < REOPEN_WINDOW_MS
+      isFirstOpen &&
+      input.msSinceDelivery !== null &&
+      input.msSinceDelivery < SEND_WINDOW_MS
     ) {
+      return {
+        conf: "possible",
+        detail: `${proxy} · cache fill near send`,
+        ignore: false,
+      };
+    }
+    // A load closely trailing the previous one is part of the same render — a
+    // single open can emit a small burst of requests (retries, multiple panes)
+    // that must not count as separate confirmed reads.
+    if (!isFirstOpen && input.msSinceLastOpen! < REOPEN_WINDOW_MS) {
       return { conf: "possible", detail: `${proxy} · cached load`, ignore: false };
     }
+    // Past all ambiguity windows. The proxy hides the client, but it does not
+    // spontaneously re-fetch a pixel it already cached — a load this far from
+    // send and from the previous open means a human rendered the message.
     return { conf: "high", detail: `${proxy} · rendered`, ignore: false };
   }
 

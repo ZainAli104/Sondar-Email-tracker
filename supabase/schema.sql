@@ -40,8 +40,15 @@ create table if not exists emails (
   opens       integer      not null default 0,
   clicks      integer      not null default 0,
   sent_at     timestamptz  not null default now(),
-  created_at  timestamptz  not null default now()
+  created_at  timestamptz  not null default now(),
+  -- IP of the sender at tracked-copy generation time. Pixel hits from this IP
+  -- are self-opens (the sender's own browser rendering the pasted HTML in
+  -- Gmail compose, or previewing it) and are filtered, never recorded.
+  sender_ip   text
 );
+
+-- Idempotent upgrade for databases created before sender_ip existed.
+alter table emails add column if not exists sender_ip text;
 
 create table if not exists recipients (
   id           uuid primary key default gen_random_uuid(),

@@ -30,7 +30,7 @@ export async function recordOpen(
   const { data: rcpt } = await svc
     .from("recipients")
     .select(
-      "id,email_id,opens,status,conf,first_open_at,last_open_at,name,address,emails(user_id,subject,sent_at)",
+      "id,email_id,opens,status,conf,first_open_at,last_open_at,name,address,emails(user_id,subject,sent_at,sender_ip)",
     )
     .eq("pixel_token", pixelToken)
     .maybeSingle();
@@ -53,6 +53,7 @@ export async function recordOpen(
     ip: meta.ip,
     msSinceDelivery,
     msSinceLastOpen: lastOpenAt !== null ? Date.now() - lastOpenAt : null,
+    senderIp: email?.sender_ip ?? null,
   });
 
   if (grade.ignore) return false;

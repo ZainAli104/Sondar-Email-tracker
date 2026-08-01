@@ -10,10 +10,11 @@
  */
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { getServiceClient } from "@/lib/supabase";
 import { getAuthedUser } from "@/lib/supabase/server";
 import { injectTracking } from "@/lib/tracking/inject";
-import { clickToken, pixelToken } from "@/lib/tracking/tokens";
+import { clickToken, clientIp, pixelToken } from "@/lib/tracking/tokens";
 
 export interface ComposeResult {
   error: string | null;
@@ -97,9 +98,21 @@ export async function generateTracked(
     };
   }
 
+  // The sender's IP at generation time. The pixel URL goes live the moment the
+  // tracked copy is pasted into Gmail compose, where the sender's own browser
+  // renders it — recordOpen drops hits from this IP so they never appear as
+  // opens.
+  const senderIp = clientIp(await headers());
+
   const { data: email, error: emailErr } = await svc
     .from("emails")
-    .insert({ user_id: user.id, subject, status: "sent", conf: "none" })
+    .insert({
+      user_id: user.id,
+      subject,
+      status: "sent",
+      conf: "none",
+      sender_ip: senderIp,
+    })
     .select("id")
     .single();
 

@@ -29,7 +29,7 @@
 import { NextResponse } from "next/server";
 import { createClient, getAuthedUser } from "@/lib/supabase/server";
 import { injectTracking } from "@/lib/tracking/inject";
-import { clickToken, pixelToken } from "@/lib/tracking/tokens";
+import { clickToken, clientIp, pixelToken } from "@/lib/tracking/tokens";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +86,15 @@ export async function POST(req: Request) {
 
   const { data: email, error: emailErr } = await svc
     .from("emails")
-    .insert({ user_id: user.id, subject, status: "sent", conf: "none" })
+    .insert({
+      user_id: user.id,
+      subject,
+      status: "sent",
+      conf: "none",
+      // Pixel hits from the sender's own IP (compose render, previews) are
+      // self-opens and get filtered by recordOpen.
+      sender_ip: clientIp(req.headers),
+    })
     .select("id")
     .single();
 
