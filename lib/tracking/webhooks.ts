@@ -59,8 +59,15 @@ export async function dispatchWebhooks(
     hooks.map((h) =>
       fetch(h.url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent": "Sondar-Webhook/1.0",
+        },
         body: JSON.stringify(payloadFor(h.kind, e)),
+        // A slow or redirect-looping endpoint must not hold the tracking pixel
+        // open; both are bounded here rather than trusted to behave.
+        redirect: "manual",
+        signal: AbortSignal.timeout(8000),
       }).catch((err) => {
         console.error(`[webhook] ${h.kind} ${h.url} failed:`, err);
       }),

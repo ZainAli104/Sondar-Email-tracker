@@ -1,11 +1,11 @@
-import {
-  analyticsBars,
-  analyticsBestTime,
-  analyticsSpark,
-  analyticsStats,
-} from "@/lib/data";
+import { analyticsData } from "@/lib/queries";
+import SampleDataNotice from "@/components/dashboard/SampleDataNotice";
 
-export default function AnalyticsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AnalyticsPage() {
+  const { live, stats, bars, spark, bestTime, empty } = await analyticsData();
+
   return (
     <div className="animate-[sdrIn_.3s_ease_both]">
       <div className="mb-[22px]">
@@ -17,9 +17,18 @@ export default function AnalyticsPage() {
         </p>
       </div>
 
+      {!live && <SampleDataNotice />}
+
+      {live && empty && (
+        <div className="mb-5 rounded-[10px] border border-hairline bg-surface px-3.5 py-2.5 text-[13px] text-ink-muted">
+          No opens or clicks recorded yet — every figure below is a real zero,
+          not a placeholder.
+        </div>
+      )}
+
       {/* stat cards */}
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {analyticsStats.map((s) => (
+        {stats.map((s) => (
           <div
             key={s.label}
             className="rounded-[14px] border border-hairline-soft bg-surface p-4"
@@ -64,10 +73,11 @@ export default function AnalyticsPage() {
             </div>
           </div>
           <div className="flex h-[172px] items-end gap-3.5 pt-2">
-            {analyticsBars.map((b) => (
+            {bars.map((b) => (
               <div
                 key={b.h}
                 className="flex h-full flex-1 flex-col items-center justify-end gap-2"
+                title={`${b.h} — ${b.open}% open · ${b.click}% click`}
               >
                 <div className="flex h-full w-full items-end justify-center gap-[3px]">
                   <div
@@ -104,28 +114,41 @@ export default function AnalyticsPage() {
                 <stop offset="1" stopColor="#0D7377" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <polygon
-              points={analyticsSpark.area}
-              fill="url(#sparkg)"
-              transform="scale(1,0.44)"
-            />
-            <polyline
-              points={analyticsSpark.pts}
-              fill="none"
-              stroke="#0D7377"
-              strokeWidth="1.6"
-              vectorEffect="non-scaling-stroke"
-              transform="scale(1,0.44)"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            {spark.pts ? (
+              <>
+                <polygon
+                  points={spark.area}
+                  fill="url(#sparkg)"
+                  transform="scale(1,0.44)"
+                />
+                <polyline
+                  points={spark.pts}
+                  fill="none"
+                  stroke="#0D7377"
+                  strokeWidth="1.6"
+                  vectorEffect="non-scaling-stroke"
+                  transform="scale(1,0.44)"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </>
+            ) : (
+              <text
+                x="50"
+                y="24"
+                textAnchor="middle"
+                className="fill-ink-faint text-[6px]"
+              >
+                Not enough data yet
+              </text>
+            )}
           </svg>
           <div className="mt-auto border-t border-hairline-soft pt-4">
             <div className="mb-1 text-[12px] font-semibold text-ink-muted">
               Peak engagement window
             </div>
             <div className="font-mono text-[17px] font-semibold text-teal">
-              {analyticsBestTime}
+              {bestTime}
             </div>
           </div>
         </div>

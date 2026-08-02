@@ -342,6 +342,10 @@ export function initials(name: string): string {
 /* ————— Live activity feed ————— */
 
 export interface FeedSeed {
+  /** Event row id — the key the live feed dedupes new arrivals on. */
+  id: string;
+  /** Parent email, so a feed row can link through to its timeline. */
+  emailId: string | null;
   who: string;
   act: string;
   subj: string;
@@ -355,13 +359,13 @@ export interface FeedSeed {
 }
 
 export const feedSeeds: FeedSeed[] = [
-  { who: "Dana Whitfield", act: "clicked a link in", subj: "Q3 partnership proposal", type: "clicked", ago: "just now", conf: "high" },
-  { who: "Sofia Reyes", act: "opened", subj: "Design review — v2 handoff", type: "opened", ago: "12s ago", conf: "high" },
-  { who: "Nina Torres", act: "possibly opened", subj: "Welcome to the beta", type: "possible", ago: "40s ago", conf: "possible" },
-  { who: "Jules Okonkwo", act: "clicked a link in", subj: "Onboarding call", type: "clicked", ago: "1m ago", conf: "high" },
-  { who: "Alex Kim", act: "opened", subj: "Monthly report — February", type: "opened", ago: "2m ago", conf: "high" },
-  { who: "Priya Nair", act: "possibly opened", subj: "Invoice #2041", type: "possible", ago: "3m ago", conf: "possible" },
-  { who: "Marcus Lee", act: "reopened", subj: "Design review — v2 handoff", type: "opened", ago: "4m ago", conf: "high" },
+  { id: "s1", emailId: null, who: "Dana Whitfield", act: "clicked a link in", subj: "Q3 partnership proposal", type: "clicked", ago: "just now", conf: "high" },
+  { id: "s2", emailId: null, who: "Sofia Reyes", act: "opened", subj: "Design review — v2 handoff", type: "opened", ago: "12s ago", conf: "high" },
+  { id: "s3", emailId: null, who: "Nina Torres", act: "possibly opened", subj: "Welcome to the beta", type: "possible", ago: "40s ago", conf: "possible" },
+  { id: "s4", emailId: null, who: "Jules Okonkwo", act: "clicked a link in", subj: "Onboarding call", type: "clicked", ago: "1m ago", conf: "high" },
+  { id: "s5", emailId: null, who: "Alex Kim", act: "opened", subj: "Monthly report — February", type: "opened", ago: "2m ago", conf: "high" },
+  { id: "s6", emailId: null, who: "Priya Nair", act: "possibly opened", subj: "Invoice #2041", type: "possible", ago: "3m ago", conf: "possible" },
+  { id: "s7", emailId: null, who: "Marcus Lee", act: "reopened", subj: "Design review — v2 handoff", type: "opened", ago: "4m ago", conf: "high" },
 ];
 
 /** Dot color for a feed item, accounting for the "possible" pseudo-type. */
@@ -372,7 +376,13 @@ export function feedDot(type: FeedSeed["type"]): string {
 
 /* ————— Webhooks ————— */
 
+/** The provider kinds a webhook endpoint can target. */
+export const WEBHOOK_KINDS = ["Slack", "Discord", "n8n", "HTTP"] as const;
+export type WebhookKind = (typeof WEBHOOK_KINDS)[number];
+
 export interface Webhook {
+  /** Row id for live rows; the fixture rows use a stable pseudo-id. */
+  id: string;
   name: string;
   url: string;
   on: boolean;
@@ -380,11 +390,25 @@ export interface Webhook {
   kind: string;
 }
 
+/** Glyph for a provider kind, shared by the fixtures and the live read path. */
+export function webhookIcon(kind: string): string {
+  switch (kind) {
+    case "Slack":
+      return "💬";
+    case "Discord":
+      return "🎮";
+    case "n8n":
+      return "⚙";
+    default:
+      return "⇄";
+  }
+}
+
 export const webhooks: Webhook[] = [
-  { name: "Slack — #sales-signals", url: "hooks.slack.com/services/T04…/B07…", on: true, icon: "💬", kind: "Slack" },
-  { name: "Discord — team alerts", url: "discord.com/api/webhooks/112…", on: true, icon: "🎮", kind: "Discord" },
-  { name: "n8n — CRM automation", url: "n8n.local/webhook/sondar-open", on: true, icon: "⚙", kind: "n8n" },
-  { name: "Generic endpoint", url: "api.internal.co/hooks/sondar", on: false, icon: "⇄", kind: "HTTP" },
+  { id: "sample-slack", name: "Slack — #sales-signals", url: "hooks.slack.com/services/T04…/B07…", on: true, icon: "💬", kind: "Slack" },
+  { id: "sample-discord", name: "Discord — team alerts", url: "discord.com/api/webhooks/112…", on: true, icon: "🎮", kind: "Discord" },
+  { id: "sample-n8n", name: "n8n — CRM automation", url: "n8n.local/webhook/sondar-open", on: true, icon: "⚙", kind: "n8n" },
+  { id: "sample-http", name: "Generic endpoint", url: "api.internal.co/hooks/sondar", on: false, icon: "⇄", kind: "HTTP" },
 ];
 
 /* ————— Analytics ————— */
@@ -429,16 +453,31 @@ export const analyticsBars: AnalyticsBar[] = AN_HOURS.map((h, i) => ({
 
 const AN_TREND = [58, 61, 55, 64, 70, 66, 72, 69, 74, 71, 78, 75, 80, 82];
 
-function buildSpark() {
-  const max = Math.max(...AN_TREND);
-  const min = Math.min(...AN_TREND);
-  const pts = AN_TREND.map((v, i) => {
-    const x = (i / (AN_TREND.length - 1)) * 100;
-    const y = 100 - ((v - min) / (max - min)) * 100;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
+export interface Spark {
+  /** polyline points, in a 0–100 × 0–100 viewBox */
+  pts: string;
+  /** the same points closed into a fillable area */
+  area: string;
+}
+
+/**
+ * Project a series into the sparkline's 0–100 coordinate space.
+ * A flat series (max === min) would divide by zero, so it renders mid-height.
+ */
+export function buildSpark(series: number[]): Spark {
+  if (series.length < 2) return { pts: "", area: "" };
+  const max = Math.max(...series);
+  const min = Math.min(...series);
+  const span = max - min;
+  const pts = series
+    .map((v, i) => {
+      const x = (i / (series.length - 1)) * 100;
+      const y = span === 0 ? 50 : 100 - ((v - min) / span) * 100;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
   return { pts, area: `0,100 ${pts} 100,100` };
 }
 
-export const analyticsSpark = buildSpark();
+export const analyticsSpark = buildSpark(AN_TREND);
 export const analyticsBestTime = "2:00–4:00 PM";

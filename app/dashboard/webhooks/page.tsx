@@ -1,21 +1,11 @@
-"use client";
+import { isLive, listWebhooks } from "@/lib/queries";
+import SampleDataNotice from "@/components/dashboard/SampleDataNotice";
+import WebhookList from "./WebhookList";
 
-import { useState } from "react";
-import { webhooks as seedWebhooks } from "@/lib/data";
+export const dynamic = "force-dynamic";
 
-export default function WebhooksPage() {
-  const [hooks, setHooks] = useState(seedWebhooks);
-  const [fired, setFired] = useState<string | null>(null);
-
-  const toggle = (name: string) =>
-    setHooks((hs) =>
-      hs.map((h) => (h.name === name ? { ...h, on: !h.on } : h)),
-    );
-
-  const testFire = (name: string) => {
-    setFired(name);
-    setTimeout(() => setFired((f) => (f === name ? null : f)), 1600);
-  };
+export default async function WebhooksPage() {
+  const [hooks, live] = await Promise.all([listWebhooks(), isLive()]);
 
   return (
     <div className="max-w-[720px] animate-[sdrIn_.3s_ease_both]">
@@ -29,6 +19,8 @@ export default function WebhooksPage() {
         </p>
       </div>
 
+      {!live && <SampleDataNotice />}
+
       {/* payload preview */}
       <div className="mb-5 overflow-hidden rounded-[16px] border border-hairline-soft bg-ink p-[18px]">
         <div className="mb-3 flex items-center gap-2">
@@ -36,8 +28,8 @@ export default function WebhooksPage() {
           <span className="font-mono text-[11.5px] text-[#7c8492]">
             POST payload · on open event
           </span>
-          <span className="ml-auto font-mono text-[11px] text-open">
-            200 OK · 84ms
+          <span className="ml-auto font-mono text-[11px] text-[#7c8492]">
+            example
           </span>
         </div>
         <pre className="overflow-x-auto font-mono text-[12px] leading-[1.65] text-[#e9e7e2]">
@@ -56,62 +48,24 @@ export default function WebhooksPage() {
           <span className="text-[#5fb3b6]">&quot;recipient&quot;</span>:{" "}
           <span className="text-[#8fd19e]">&quot;dana@meridian.co&quot;</span>,
           {"\n  "}
-          <span className="text-[#5fb3b6]">&quot;client&quot;</span>:{" "}
+          <span className="text-[#5fb3b6]">&quot;detail&quot;</span>:{" "}
           <span className="text-[#8fd19e]">
             &quot;Gmail · macOS · Chrome&quot;
           </span>
           ,{"\n  "}
-          <span className="text-[#5fb3b6]">&quot;opened_at&quot;</span>:{" "}
+          <span className="text-[#5fb3b6]">&quot;emailId&quot;</span>:{" "}
           <span className="text-[#8fd19e]">
-            &quot;2025-03-14T14:32:07Z&quot;
+            &quot;3f2a…&quot;
           </span>
           {"\n"}
           <span className="text-[#7c8492]">{"}"}</span>
         </pre>
+        <p className="mt-3 border-t border-white/10 pt-3 font-mono text-[11px] leading-relaxed text-[#7c8492]">
+          Slack and Discord endpoints receive their own message format instead.
+        </p>
       </div>
 
-      {/* endpoints */}
-      <div className="flex flex-col gap-2.75">
-        {hooks.map((w) => (
-          <div
-            key={w.name}
-            className="flex items-center gap-3.5 rounded-[14px] border border-hairline-soft bg-surface p-4"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-[#F4F3EE] text-[18px]">
-              {w.icon}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="text-[14.5px] font-semibold text-ink">
-                {w.name}
-              </div>
-              <div className="truncate font-mono text-[11.5px] text-ink-faint">
-                {w.url}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => testFire(w.name)}
-              className="shrink-0 cursor-pointer rounded-[8px] border border-hairline bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-teal transition-colors hover:border-teal hover:bg-[#F7FBFA]"
-            >
-              {fired === w.name ? "✓ Fired" : "Test-fire"}
-            </button>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={w.on}
-              aria-label={`Toggle ${w.name}`}
-              onClick={() => toggle(w.name)}
-              className="relative h-[23px] w-10 shrink-0 cursor-pointer rounded-[20px] transition-colors"
-              style={{ background: w.on ? "#0D7377" : "#D9D6CF" }}
-            >
-              <span
-                className="absolute top-[2.5px] size-[18px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.2)] transition-all"
-                style={{ left: w.on ? "19px" : "2.5px" }}
-              />
-            </button>
-          </div>
-        ))}
-      </div>
+      <WebhookList initial={hooks} live={live} />
     </div>
   );
 }

@@ -1,12 +1,12 @@
-"use client";
+import { isLive, listFeed } from "@/lib/queries";
+import SampleDataNotice from "@/components/dashboard/SampleDataNotice";
+import ActivityFeed from "./ActivityFeed";
 
-import { feedDot, feedSeeds } from "@/lib/data";
-import { useLiveTick } from "@/lib/hooks";
+// The feed is the one page where a cached render is actively wrong.
+export const dynamic = "force-dynamic";
 
-export default function ActivityPage() {
-  const tick = useLiveTick();
-  const rot = tick % feedSeeds.length;
-  const items = feedSeeds.slice(rot).concat(feedSeeds.slice(0, rot));
+export default async function ActivityPage() {
+  const [feed, live] = await Promise.all([listFeed(), isLive()]);
 
   return (
     <div className="max-w-[660px] animate-[sdrIn_.3s_ease_both]">
@@ -25,36 +25,9 @@ export default function ActivityPage() {
         </span>
       </div>
 
-      <div className="flex flex-col gap-2.5">
-        {items.map((f, i) => (
-          <div
-            key={`${f.who}-${f.subj}-${i}`}
-            className="flex items-center gap-3.5 rounded-[12px] border border-hairline-soft px-4 py-[13px]"
-            style={{
-              background: i === 0 ? "#F7FBFA" : "#fff",
-              animation: i === 0 ? "sdrIn .4s ease both" : undefined,
-            }}
-          >
-            <span
-              className="size-[9px] shrink-0 rounded-full"
-              style={{
-                background: feedDot(f.type),
-                boxShadow: `0 0 0 4px ${feedDot(f.type)}22`,
-              }}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="text-[14px] text-ink">
-                <strong className="font-semibold">{f.who}</strong>{" "}
-                <span className="text-ink-muted">{f.act}</span>{" "}
-                <strong className="font-semibold">{f.subj}</strong>
-              </div>
-            </div>
-            <span className="shrink-0 font-mono text-[11.5px] text-ink-faint">
-              {f.ago}
-            </span>
-          </div>
-        ))}
-      </div>
+      {!live && <SampleDataNotice />}
+
+      <ActivityFeed initial={feed} live={live} />
     </div>
   );
 }
