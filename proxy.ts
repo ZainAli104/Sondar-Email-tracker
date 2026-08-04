@@ -64,6 +64,9 @@ export async function proxy(request: NextRequest) {
     to.pathname = "/login";
     // Preserve the destination so login can send them back after auth.
     to.searchParams.set("next", pathname);
+    // Tells the login page *why* the visitor landed there, so it can explain
+    // the bounce instead of silently swapping the page out from under them.
+    to.searchParams.set("reason", "auth");
     return NextResponse.redirect(to);
   }
 
