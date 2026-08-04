@@ -6,6 +6,31 @@ allowed-tools: Bash(agent-browser:*)
 
 # Browser Automation with agent-browser
 
+## Clean Up Screenshots When Done (Required)
+
+Screenshots are throwaway verification artifacts, not deliverables. They pile up
+and waste disk space. **After you finish testing, delete every screenshot you
+took in that session.**
+
+- Write screenshots to a single known path you control, so cleanup is one
+  command. Prefer the session scratchpad over `agent-browser screenshot` with no
+  argument, which scatters files into a temp dir under names you didn't choose.
+- Delete them once you've read them and reported the result.
+- Delete only files **you** created. Never bulk-delete `*.png` from a shared temp
+  directory — other applications keep files there too.
+
+```bash
+SHOTS="$SCRATCHPAD/shots"; mkdir -p "$SHOTS"
+
+agent-browser open http://localhost:3000
+agent-browser screenshot "$SHOTS/before.png"
+# ...verify, then clean up:
+rm -rf "$SHOTS"
+```
+
+Exception: keep a screenshot only if the user asked for it as an artifact, or
+asked you to save it somewhere specific. Then leave it and say where it is.
+
 ## Core Workflow
 
 Every browser automation follows this pattern:
@@ -58,8 +83,9 @@ agent-browser wait --load networkidle # Wait for network idle
 agent-browser wait --url "**/page"    # Wait for URL pattern
 agent-browser wait 2000               # Wait milliseconds
 
-# Capture
-agent-browser screenshot              # Screenshot to temp dir
+# Capture — delete these when done, see "Clean Up Screenshots" above
+agent-browser screenshot              # Screenshot to temp dir (prefer an explicit path)
+agent-browser screenshot out.png      # Screenshot to a path you control
 agent-browser screenshot --full       # Full page screenshot
 agent-browser pdf output.pdf          # Save as PDF
 ```
