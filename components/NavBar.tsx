@@ -5,8 +5,12 @@
 
 import Nav from "@/components/Nav";
 import { getAuthedUser } from "@/lib/supabase/server";
+import { getGithubStats } from "@/lib/github";
 
 export default async function NavBar() {
-  const user = await getAuthedUser();
-  return <Nav userEmail={user?.email ?? null} />;
+  const [user, { stars }] = await Promise.all([
+    getAuthedUser(),
+    getGithubStats(),
+  ]);
+  return <Nav userEmail={user?.email ?? null} stars={stars} />;
 }

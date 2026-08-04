@@ -1,19 +1,21 @@
-const STATS = [
-  { val: "4,812", label: "GitHub stars" },
-  { val: "137", label: "Contributors" },
-  { val: "AGPL", label: "3.0 license" },
-  { val: "0", label: "Bytes sent to us" },
-];
+import Image from "next/image";
+import { getGithubStats, timeAgo } from "@/lib/github";
 
-const CONTRIBUTORS = [
-  { initials: "JK", bg: "#0D7377" },
-  { initials: "MR", bg: "#16A34A" },
-  { initials: "TV", bg: "#3B5BDB" },
-  { initials: "SL", bg: "#D97706" },
-  { initials: "+9", bg: "#5C6470" },
-];
+function formatCount(n: number): string {
+  return n.toLocaleString("en-US");
+}
 
-export default function OpenSource() {
+export default async function OpenSource() {
+  const { stars, contributors, lastCommitAt, topContributors } =
+    await getGithubStats();
+
+  const STATS = [
+    { val: formatCount(stars), label: "GitHub stars" },
+    { val: formatCount(contributors), label: "Contributors" },
+    { val: "AGPL", label: "3.0 license" },
+    { val: "0", label: "Bytes sent to us" },
+  ];
+
   return (
     <section
       id="opensource"
@@ -70,25 +72,31 @@ export default function OpenSource() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-hairline-soft pt-[26px]">
-          <span className="mr-1.5 text-[13px] font-semibold text-ink-faint">
-            Recent contributors
-          </span>
-          <div className="flex">
-            {CONTRIBUTORS.map((c) => (
-              <span
-                key={c.initials}
-                className="-ml-1.5 grid size-[30px] place-items-center rounded-full border-2 border-white text-[11px] font-bold text-white"
-                style={{ background: c.bg }}
-              >
-                {c.initials}
+        {topContributors.length > 0 && (
+          <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-hairline-soft pt-[26px]">
+            <span className="mr-1.5 text-[13px] font-semibold text-ink-faint">
+              Recent contributors
+            </span>
+            <div className="flex">
+              {topContributors.map((c) => (
+                <Image
+                  key={c.login}
+                  src={c.avatarUrl}
+                  alt={c.login}
+                  title={c.login}
+                  width={30}
+                  height={30}
+                  className="-ml-1.5 rounded-full border-2 border-white"
+                />
+              ))}
+            </div>
+            {lastCommitAt && (
+              <span className="ml-auto font-mono text-xs text-ink-faint">
+                last commit · {timeAgo(lastCommitAt)}
               </span>
-            ))}
+            )}
           </div>
-          <span className="ml-auto font-mono text-xs text-ink-faint">
-            last commit · 4 hours ago
-          </span>
-        </div>
+        )}
       </div>
     </section>
   );

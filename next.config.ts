@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
    * a production `npm install`. See Dockerfile.
    */
   output: "standalone",
+  images: {
+    remotePatterns: [{ hostname: "avatars.githubusercontent.com" }],
+  },
 };
 
 export default nextConfig;

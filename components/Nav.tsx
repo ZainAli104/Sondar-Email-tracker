@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui";
 import AccountMenu from "@/components/AccountMenu";
 
-const STARS = "4,812";
-
 const LINKS = [
   { href: "/#product", label: "Product" },
   { href: "/#selfhost", label: "Self-host" },
@@ -18,7 +16,13 @@ const LINKS = [
  * Shared sticky nav. On the landing page it shows the section links and an
  * "Open dashboard →" CTA; inside the dashboard it flips to "← Landing page".
  */
-export default function Nav({ userEmail = null }: { userEmail?: string | null }) {
+export default function Nav({
+  userEmail = null,
+  stars = 0,
+}: {
+  userEmail?: string | null;
+  stars?: number;
+}) {
   const pathname = usePathname();
   const inApp =
     pathname.startsWith("/dashboard") || pathname.startsWith("/compose");
@@ -54,7 +58,9 @@ export default function Nav({ userEmail = null }: { userEmail?: string | null })
             rel="noreferrer"
             className="flex items-center gap-2 rounded-[9px] border border-hairline bg-surface px-3 py-[7px] text-[13.5px] font-semibold text-ink transition-colors hover:border-teal hover:text-teal"
           >
-            <span className="font-mono text-xs">★ {STARS}</span>
+            <span className="font-mono text-xs">
+              ★ {stars.toLocaleString("en-US")}
+            </span>
           </a>
           <Link
             href={inApp ? "/" : "/dashboard"}
